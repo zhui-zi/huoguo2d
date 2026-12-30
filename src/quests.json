@@ -1,0 +1,3062 @@
+[
+  {
+    "title": "雨柜里的无面剪报",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 0
+        },
+        {
+          "kind": "dip",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 3
+        },
+        {
+          "kind": "prop",
+          "goal": 7
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 130
+        },
+        {
+          "kind": "food",
+          "goal": 289
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 6
+        },
+        {
+          "kind": "platter",
+          "goal": 9
+        }
+      ]
+    ]
+  },
+  {
+    "title": "锦竹巷的换凳之约",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 4
+        },
+        {
+          "kind": "prop",
+          "goal": 8
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 162
+        },
+        {
+          "kind": "food",
+          "goal": 322
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 1
+        },
+        {
+          "kind": "dip",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 7
+        },
+        {
+          "kind": "platter",
+          "goal": 13
+        }
+      ]
+    ]
+  },
+  {
+    "title": "雨夜石阶的空位",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 1
+        },
+        {
+          "kind": "dip",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 5
+        },
+        {
+          "kind": "prop",
+          "goal": 9
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 194
+        },
+        {
+          "kind": "food",
+          "goal": 355
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 14
+        },
+        {
+          "kind": "platter",
+          "goal": 19
+        }
+      ]
+    ]
+  },
+  {
+    "title": "背道而游的纸鸭灯",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 226
+        },
+        {
+          "kind": "food",
+          "goal": 129
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 6
+        },
+        {
+          "kind": "prop",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 4
+        },
+        {
+          "kind": "dip",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 18
+        },
+        {
+          "kind": "platter",
+          "goal": 8
+        }
+      ]
+    ]
+  },
+  {
+    "title": "哑了多年的报时鸟",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 258
+        },
+        {
+          "kind": "food",
+          "goal": 162
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 7
+        },
+        {
+          "kind": "prop",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 21
+        },
+        {
+          "kind": "platter",
+          "goal": 15
+        }
+      ]
+    ]
+  },
+  {
+    "title": "头汤迎出点心车",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 0
+        },
+        {
+          "kind": "dip",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 8
+        },
+        {
+          "kind": "prop",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 290
+        },
+        {
+          "kind": "food",
+          "goal": 195
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 12
+        },
+        {
+          "kind": "platter",
+          "goal": 16
+        }
+      ]
+    ]
+  },
+  {
+    "title": "鼓韵坊的暗榫门",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 9
+        },
+        {
+          "kind": "prop",
+          "goal": 6
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 322
+        },
+        {
+          "kind": "food",
+          "goal": 225
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 2
+        },
+        {
+          "kind": "dip",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 9
+        },
+        {
+          "kind": "platter",
+          "goal": 11
+        }
+      ]
+    ]
+  },
+  {
+    "title": "绣绷里的无声直播",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 1
+        },
+        {
+          "kind": "dip",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 3
+        },
+        {
+          "kind": "prop",
+          "goal": 7
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 354
+        },
+        {
+          "kind": "food",
+          "goal": 258
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 19
+        },
+        {
+          "kind": "platter",
+          "goal": 14
+        }
+      ]
+    ]
+  },
+  {
+    "title": "收摊后的第一车花",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 130
+        },
+        {
+          "kind": "food",
+          "goal": 291
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 4
+        },
+        {
+          "kind": "prop",
+          "goal": 8
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 0
+        },
+        {
+          "kind": "dip",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 8
+        },
+        {
+          "kind": "platter",
+          "goal": 17
+        }
+      ]
+    ]
+  },
+  {
+    "title": "红砖檐下借宿期",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 5
+        },
+        {
+          "kind": "dip",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 162
+        },
+        {
+          "kind": "food",
+          "goal": 321
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 5
+        },
+        {
+          "kind": "prop",
+          "goal": 9
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 23
+        },
+        {
+          "kind": "platter",
+          "goal": 16
+        }
+      ]
+    ]
+  },
+  {
+    "title": "一盏不想比赛的冰灯",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 6
+        },
+        {
+          "kind": "prop",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 194
+        },
+        {
+          "kind": "food",
+          "goal": 354
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 18
+        },
+        {
+          "kind": "platter",
+          "goal": 13
+        }
+      ]
+    ]
+  },
+  {
+    "title": "手帕里的那声桨",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 7
+        },
+        {
+          "kind": "prop",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 226
+        },
+        {
+          "kind": "food",
+          "goal": 131
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 4
+        },
+        {
+          "kind": "dip",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 20
+        },
+        {
+          "kind": "platter",
+          "goal": 9
+        }
+      ]
+    ]
+  },
+  {
+    "title": "蓝马褂漏了个包袱",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 8
+        },
+        {
+          "kind": "prop",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 258
+        },
+        {
+          "kind": "food",
+          "goal": 161
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 15
+        },
+        {
+          "kind": "platter",
+          "goal": 21
+        }
+      ]
+    ]
+  },
+  {
+    "title": "江雾里少的那一色",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 290
+        },
+        {
+          "kind": "food",
+          "goal": 194
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 9
+        },
+        {
+          "kind": "prop",
+          "goal": 6
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 9
+        },
+        {
+          "kind": "platter",
+          "goal": 17
+        }
+      ]
+    ]
+  },
+  {
+    "title": "没有解说的球赛",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 0
+        },
+        {
+          "kind": "dip",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 322
+        },
+        {
+          "kind": "food",
+          "goal": 227
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 3
+        },
+        {
+          "kind": "prop",
+          "goal": 7
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 8
+        },
+        {
+          "kind": "platter",
+          "goal": 6
+        }
+      ]
+    ]
+  },
+  {
+    "title": "两把同花茉莉伞",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 0
+        },
+        {
+          "kind": "dip",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 4
+        },
+        {
+          "kind": "prop",
+          "goal": 8
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 354
+        },
+        {
+          "kind": "food",
+          "goal": 257
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 12
+        },
+        {
+          "kind": "platter",
+          "goal": 11
+        }
+      ]
+    ]
+  },
+  {
+    "title": "散场后那碗热面",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 5
+        },
+        {
+          "kind": "prop",
+          "goal": 9
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 130
+        },
+        {
+          "kind": "food",
+          "goal": 290
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 1
+        },
+        {
+          "kind": "dip",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 19
+        },
+        {
+          "kind": "platter",
+          "goal": 21
+        }
+      ]
+    ]
+  },
+  {
+    "title": "早市开球谁当替补",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 2
+        },
+        {
+          "kind": "dip",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 6
+        },
+        {
+          "kind": "prop",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 162
+        },
+        {
+          "kind": "food",
+          "goal": 323
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 14
+        },
+        {
+          "kind": "platter",
+          "goal": 23
+        }
+      ]
+    ]
+  },
+  {
+    "title": "柳巷晚报与醒木",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 194
+        },
+        {
+          "kind": "food",
+          "goal": 353
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 7
+        },
+        {
+          "kind": "prop",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 0
+        },
+        {
+          "kind": "dip",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 18
+        },
+        {
+          "kind": "platter",
+          "goal": 9
+        }
+      ]
+    ]
+  },
+  {
+    "title": "晒蓝巷里留一片云",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 4
+        },
+        {
+          "kind": "dip",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 226
+        },
+        {
+          "kind": "food",
+          "goal": 130
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 8
+        },
+        {
+          "kind": "prop",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 20
+        },
+        {
+          "kind": "platter",
+          "goal": 11
+        }
+      ]
+    ]
+  },
+  {
+    "title": "晚来一天的粉牡丹",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 2
+        },
+        {
+          "kind": "dip",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 9
+        },
+        {
+          "kind": "prop",
+          "goal": 6
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 258
+        },
+        {
+          "kind": "food",
+          "goal": 163
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 13
+        },
+        {
+          "kind": "platter",
+          "goal": 9
+        }
+      ]
+    ]
+  },
+  {
+    "title": "歪碗风铃缺一音",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 3
+        },
+        {
+          "kind": "prop",
+          "goal": 7
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 290
+        },
+        {
+          "kind": "food",
+          "goal": 193
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 1
+        },
+        {
+          "kind": "dip",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 7
+        },
+        {
+          "kind": "platter",
+          "goal": 17
+        }
+      ]
+    ]
+  },
+  {
+    "title": "车铃裱好甜茶巷",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 4
+        },
+        {
+          "kind": "prop",
+          "goal": 8
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 322
+        },
+        {
+          "kind": "food",
+          "goal": 226
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 21
+        },
+        {
+          "kind": "platter",
+          "goal": 19
+        }
+      ]
+    ]
+  },
+  {
+    "title": "借一双街坊的眼",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 354
+        },
+        {
+          "kind": "food",
+          "goal": 259
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 5
+        },
+        {
+          "kind": "prop",
+          "goal": 9
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 11
+        },
+        {
+          "kind": "platter",
+          "goal": 15
+        }
+      ]
+    ]
+  },
+  {
+    "title": "琴腹里的旧船票",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 4
+        },
+        {
+          "kind": "dip",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 130
+        },
+        {
+          "kind": "food",
+          "goal": 289
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 6
+        },
+        {
+          "kind": "prop",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 8
+        },
+        {
+          "kind": "platter",
+          "goal": 16
+        }
+      ]
+    ]
+  },
+  {
+    "title": "骑楼空角待一笔",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 4
+        },
+        {
+          "kind": "dip",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 7
+        },
+        {
+          "kind": "prop",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 162
+        },
+        {
+          "kind": "food",
+          "goal": 322
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 20
+        },
+        {
+          "kind": "platter",
+          "goal": 12
+        }
+      ]
+    ]
+  },
+  {
+    "title": "青石印上有水声",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 8
+        },
+        {
+          "kind": "prop",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 194
+        },
+        {
+          "kind": "food",
+          "goal": 355
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 2
+        },
+        {
+          "kind": "dip",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 14
+        },
+        {
+          "kind": "platter",
+          "goal": 17
+        }
+      ]
+    ]
+  },
+  {
+    "title": "茶盘缺口朝着谁",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 5
+        },
+        {
+          "kind": "dip",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 9
+        },
+        {
+          "kind": "prop",
+          "goal": 6
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 226
+        },
+        {
+          "kind": "food",
+          "goal": 129
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 16
+        },
+        {
+          "kind": "platter",
+          "goal": 18
+        }
+      ]
+    ]
+  },
+  {
+    "title": "白杨巷的偷歌客",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 258
+        },
+        {
+          "kind": "food",
+          "goal": 162
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 3
+        },
+        {
+          "kind": "prop",
+          "goal": 7
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 6
+        },
+        {
+          "kind": "platter",
+          "goal": 19
+        }
+      ]
+    ]
+  },
+  {
+    "title": "修车客的晨跑约定",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 290
+        },
+        {
+          "kind": "food",
+          "goal": 195
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 4
+        },
+        {
+          "kind": "prop",
+          "goal": 8
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 21
+        },
+        {
+          "kind": "platter",
+          "goal": 13
+        }
+      ]
+    ]
+  },
+  {
+    "title": "无船过桥的戏声",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 3
+        },
+        {
+          "kind": "dip",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 5
+        },
+        {
+          "kind": "prop",
+          "goal": 9
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 322
+        },
+        {
+          "kind": "food",
+          "goal": 225
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 9
+        },
+        {
+          "kind": "platter",
+          "goal": 12
+        }
+      ]
+    ]
+  },
+  {
+    "title": "渡口边的两只碗",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 6
+        },
+        {
+          "kind": "prop",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 354
+        },
+        {
+          "kind": "food",
+          "goal": 258
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 4
+        },
+        {
+          "kind": "dip",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 18
+        },
+        {
+          "kind": "platter",
+          "goal": 8
+        }
+      ]
+    ]
+  },
+  {
+    "title": "不报晴雨的红风筝",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 128
+        },
+        {
+          "kind": "food",
+          "goal": 256
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 5
+        },
+        {
+          "kind": "dip",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 7
+        },
+        {
+          "kind": "prop",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 130
+        },
+        {
+          "kind": "food",
+          "goal": 291
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 22
+        },
+        {
+          "kind": "platter",
+          "goal": 20
+        }
+      ]
+    ]
+  },
+  {
+    "title": "旧窗雾里半张脸",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 160
+        },
+        {
+          "kind": "food",
+          "goal": 320
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 162
+        },
+        {
+          "kind": "food",
+          "goal": 321
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 8
+        },
+        {
+          "kind": "prop",
+          "goal": 5
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 0
+        },
+        {
+          "kind": "dip",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 0
+        },
+        {
+          "kind": "crop",
+          "goal": 1
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 18
+        },
+        {
+          "kind": "platter",
+          "goal": 9
+        }
+      ]
+    ]
+  },
+  {
+    "title": "青轨银幕的冰球印",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 256
+        },
+        {
+          "kind": "food",
+          "goal": 128
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "cat",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 1
+        },
+        {
+          "kind": "dip",
+          "goal": 3
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 194
+        },
+        {
+          "kind": "food",
+          "goal": 354
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 9
+        },
+        {
+          "kind": "prop",
+          "goal": 6
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 1
+        },
+        {
+          "kind": "crop",
+          "goal": 2
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 13
+        },
+        {
+          "kind": "platter",
+          "goal": 15
+        }
+      ]
+    ]
+  },
+  {
+    "title": "舞步排到厨房门口",
+    "steps": [
+      [
+        {
+          "kind": "food",
+          "goal": 320
+        },
+        {
+          "kind": "food",
+          "goal": 160
+        }
+      ],
+      [
+        {
+          "kind": "crop",
+          "goal": 2
+        },
+        {
+          "kind": "crop",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "dip",
+          "goal": 2
+        },
+        {
+          "kind": "dip",
+          "goal": 4
+        }
+      ],
+      [
+        {
+          "kind": "prop",
+          "goal": 3
+        },
+        {
+          "kind": "prop",
+          "goal": 7
+        }
+      ],
+      [
+        {
+          "kind": "food",
+          "goal": 226
+        },
+        {
+          "kind": "food",
+          "goal": 131
+        }
+      ],
+      [
+        {
+          "kind": "delivery",
+          "goal": 0
+        },
+        {
+          "kind": "hot",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "local",
+          "goal": 0
+        },
+        {
+          "kind": "friend",
+          "goal": 0
+        }
+      ],
+      [
+        {
+          "kind": "platter",
+          "goal": 22
+        },
+        {
+          "kind": "platter",
+          "goal": 19
+        }
+      ]
+    ]
+  }
+]

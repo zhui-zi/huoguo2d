@@ -1,0 +1,840 @@
+import { questAction } from './storyPanel.ts'
+import { N } from './cloud.ts'
+import resetText from './reset.json' with { type: 'json' }
+import messages from './messages.json' with { type: 'json' }
+import { D, lowStock, unlocked } from './condiments.ts'
+import { C, canStudy, city } from './chain.ts'
+import './style.css'
+import { O } from './furnish.ts'
+import { Game, hireAt } from './game.ts'
+import { load, save, download, decode, savedRecovery, clearSave, saveKey } from './save.ts'
+import { Scene } from './scene.ts'
+import { Panels } from './panels.ts'
+import { H, heatPos, heatLimit, inZone } from './heat.ts'
+import { W, L, X, foods } from './data.ts'
+import { drawHud, P, coin, item } from './ui.ts'
+
+const host = document.querySelector<HTMLElement>('#game')!
+const view = document.querySelector<HTMLElement>('#view')!
+const previous = load()
+const game = new Game(previous)
+let untouched = previous ? '' : JSON.stringify(game.s)
+const scene = new Scene(document.querySelector<HTMLElement>('#world')!),
+  ui = new Panels(game)
+const loading = document.querySelector<HTMLElement>('#loading')!
+const toast = document.querySelector<HTMLElement>('#toast')!
+const file = document.querySelector<HTMLInputElement>('#import')!
+const sounds = Object.fromEntries(
+  ['music', 'tap', 'soup', 'cash'].map((k) => {
+    const audio = new Audio()
+    audio.preload = k === 'music' ? 'none' : 'auto'
+    audio.src = '/' + k + '.mp3'
+    return [k, audio]
+  }),
+)
+sounds.music.loop = true
+sounds.music.volume = 0.24
+sounds.tap.volume = 0.36
+let paused = false,
+  engaged = false,
+  hide = 0,
+  saveWarn = false
+function music() {
+  if (game.s.music && engaged && !document.hidden && !paused) void sounds.music.play().catch(() => {})
+  else sounds.music.pause()
+}
+function play(k: string) {
+  if (!game.s.sound || document.hidden) return
+  const audio = sounds[k]
+  audio.currentTime = 0
+  void audio.play().catch(() => {})
+}
+function notify(text: string) {
+  clearTimeout(hide)
+  toast.innerHTML = text
+  toast.classList.add('visible')
+  hide = window.setTimeout(() => toast.classList.remove('visible'), 2250)
+}
+function persist() {
+  if (untouched && untouched === JSON.stringify(game.s)) return
+  untouched = ''
+  if (!save(game.s) && !saveWarn) {
+    saveWarn = true
+    notify(L.saveFail)
+  }
+}
+function flush() {
+  const notes: string[] = []
+  for (const e of game.events.splice(0)) {
+    const i = e.at!,
+      v = e.value!
+    if (e.msg) notes.push(e.msg)
+    if (e.type === 'seat') scene.travel(i, v, false)
+    if (e.type === 'depart') scene.travel(i, v, true)
+    if (e.type === 'cash') {
+      play('cash')
+      scene.celebrate(e)
+      notes.push('+' + coin(v))
+      if (hireAt.includes(game.s.totals.served)) notes.push(P.hireReady)
+    }
+    if (e.type === 'delivery') {
+      play('cash')
+      notes.push('+' + coin(v))
+    }
+    if (e.type === 'drop' || e.type === 'item')
+      notes.push(item(e.type === 'drop' ? v : i) + ' ×' + (e.type === 'drop' ? 1 : v))
+    if (e.type === 'boil') play('soup')
+    if (e.type === 'level') notes.push(L.levelUp + ' Lv.' + v)
+    if (e.type === 'day') notes.push(X.week + v + L.day)
+    if (e.type === 'learn') notes.push(L.learnedNew + ' ×' + v)
+    if (e.type === 'hire') notes.push(W.staff[i].name + ' · ' + L.staffOn)
+    if (e.type === 'train') notes.push(W.staff[i].name + ' Lv.' + game.s.crew[i].level)
+  }
+  if (notes.length) notify(notes.slice(-4).join('　'))
+}
+function update() {
+  scene.render(game.s, 0)
+  drawHud(game, scene, paused)
+}
+function leave() {
+  ui.close()
+  update()
+}
+function slots(a: number, b: number) {
+  const slots = game.s.slots
+  ;[slots[a], slots[b]] = [slots[b], slots[a]]
+  ui.slot = -1
+}
+function restart() {
+  ui.cloud.disconnect()
+  game.s = new Game().s
+  untouched = JSON.stringify(game.s)
+  game.events.length = 0
+  scene.trips = []
+  ui.selectedTable = -1
+  view.scrollTop = 0
+  paused = false
+  engaged = false
+  music()
+  leave()
+  notify(resetText.done)
+}
+function syncCloud(op: 'connect' | 'read' | 'download' | 'write') {
+  const cloud = ui.cloud
+  if (cloud.busy) return
+  const s = game.s
+  const restore = (candidate: typeof s) => {
+    if (ui.key !== 'cloud' || s !== game.s || !save(candidate)) return false
+    game.s = candidate
+    untouched = ''
+    scene.trips = []
+    view.scrollTop = 0
+    ui.selectedTable = -1
+    music()
+    return true
+  }
+  const job =
+    op === 'connect'
+      ? cloud.connect(
+          ui.modal.querySelector<HTMLInputElement>('#account')!.value,
+          ui.modal.querySelector<HTMLInputElement>('#appPassword')!.value,
+          s,
+        )
+      : cloud.sync(op, s, restore)
+  if (ui.key === 'cloud') ui.render()
+  void job.then((ok) => {
+    if (ui.key === 'cloud') ui.render()
+    else if (!ok && cloud.message) notify(cloud.message)
+    update()
+  })
+}
+function action(cmd: string) {
+  const [k, param] = cmd.split(':'),
+    i = Number(param ?? 0),
+    s = game.s
+  let reset = false
+  if (
+    [
+      'chapter',
+      'shelf',
+      'cloud',
+      'counter',
+      'chain',
+      'combo',
+      'pairs',
+      'menu',
+      'crew',
+      'album',
+      'bag',
+      'garden',
+      'accounts',
+      'settings',
+      'road',
+      'order',
+      'job',
+      'cat',
+      'tale',
+      'decorate',
+    ].includes(k)
+  ) {
+    ui.open(k, i)
+    return
+  }
+  switch (k) {
+    case 'returnCity':
+      if (game.switchStore(i)) {
+        scene.trips = []
+        view.scrollTop = 0
+        ui.selectedTable = -1
+        ui.open('chapter', s.locations[i].cityId)
+      }
+      return
+    case 'reviewStep':
+      ui.reviewStep = i
+      ui.rechoose = false
+      reset = true
+      break
+    case 'arcChange':
+      ui.rechoose = true
+      break
+    case 'arcPin':
+      s.pinned = s.pinned === ui.idx ? -1 : ui.idx
+      break
+    case 'arcChoice':
+      if (game.begin(ui.idx, i)) ui.rechoose = false
+      break
+    case 'questGo':
+      questAction(ui, i, leave)
+      return
+    case 'finishArc': {
+      const n = s.arcs[ui.idx].answers.length
+      if (game.finish(ui.idx)) {
+        ui.reviewStep = n
+        reset = true
+      }
+      break
+    }
+    case 'jump': {
+      const pos = i < 0 ? 0 : scene.positions[i].y - scene.viewport * 0.56
+      view.scrollTo({
+        top: pos,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+      return
+    }
+    case 'special': {
+      const id = city(s.here, s).reward
+      if (s.menu.includes(id)) s.featured[foods[id].type] = id
+      break
+    }
+    case 'bookDip':
+      ui.open('counter')
+      ui.tab = 1
+      ui.render(false)
+      return
+    case 'mixTable':
+      ui.open('counter', i + 1)
+      return
+    case 'spice': {
+      const ids = ui.draft
+      if (ids.includes(i)) ui.draft = ids.filter((v) => v !== i)
+      else if (ids.length >= 3) {
+        notify(D.max)
+        return
+      } else if (unlocked(s, i)) ids.push(i)
+      break
+    }
+    case 'clearDip':
+      ui.draft = []
+      break
+    case 'saveDip':
+      if (game.setDip(ui.draft, ui.dipIndex)) {
+        if (ui.dipIndex < 0) {
+          notify(D.saved)
+          leave()
+        } else ui.open('order', ui.dipIndex)
+        return
+      }
+      break
+    case 'followDip':
+      s.tables[ui.dipIndex].dip = null
+      ui.open('order', ui.dipIndex)
+      return
+    case 'backOrder':
+      ui.open('order', ui.dipIndex)
+      return
+    case 'refill':
+      game.refillDip([i])
+      break
+    case 'refillAll':
+      game.refillDip(lowStock(s))
+      break
+    case 'autoRefill':
+      if (s.crew[0].level >= 2) s.counter.auto = !s.counter.auto
+      break
+    case 'blend':
+      ui.draft = [...D.blends[i].ids]
+      ui.tab = 0
+      reset = true
+      break
+    case 'openStore':
+    case 'visit':
+      if (k === 'openStore' ? game.openStore() : game.switchStore(i)) {
+        scene.trips = []
+        view.scrollTop = 0
+        ui.selectedTable = -1
+        leave()
+        return
+      }
+      break
+    case 'theme':
+      if (game.theme(i)) {
+        leave()
+        return
+      }
+      break
+    case 'setCombo':
+      if (game.setCombo(i)) {
+        notify(C.apply + ' · ' + C.combos[i].name)
+        leave()
+        return
+      }
+      break
+    case 'invite':
+      if (game.invite(i)) {
+        notify(C.invited)
+        leave()
+        return
+      }
+      break
+    case 'sell':
+      game.sell(i)
+      break
+    case 'close':
+    case 'finish':
+      leave()
+      return
+    case 'pause':
+      paused = !paused
+      music()
+      break
+    case 'speed':
+      s.speed = (s.speed % 3) + 1
+      break
+    case 'pace':
+      s.pace = i
+      break
+    case 'music':
+      s.music = !s.music
+      music()
+      break
+    case 'sound':
+      s.sound = !s.sound
+      break
+    case 'autoBuy':
+      s.autoBuy = !s.autoBuy
+      break
+    case 'cloudConnect':
+      syncCloud('connect')
+      return
+    case 'cloudRefresh':
+      syncCloud('read')
+      return
+    case 'cloudUpload':
+      ui.cloud.confirm = 'write'
+      break
+    case 'cloudDownload':
+      ui.cloud.confirm = 'download'
+      break
+    case 'cloudCancel':
+      ui.cloud.confirm = undefined
+      break
+    case 'cloudCommit':
+      if (ui.cloud.confirm) syncCloud(ui.cloud.confirm)
+      return
+    case 'cloudDisconnect':
+      ui.cloud.disconnect()
+      notify(N.stop)
+      break
+    case 'cloudAuto':
+      ui.cloud.enable(!ui.cloud.auto)
+      break
+    case 'save':
+      untouched = ''
+      notify(save(s) ? L.gameSaved : L.saveFail)
+      break
+    case 'reviewClear':
+      ui.open('clearSave')
+      return
+    case 'eraseSave':
+      if (clearSave()) restart()
+      else notify(resetText.error)
+      return
+    case 'export':
+      download(s)
+      break
+    case 'import':
+      file.value = ''
+      file.click()
+      break
+    case 'confirm':
+      if (ui.candidate) {
+        ui.cloud.disconnect()
+        game.s = ui.candidate
+        scene.trips = []
+        view.scrollTop = 0
+        ui.selectedTable = -1
+        leave()
+        music()
+        notify(L.importOk)
+      }
+      return
+    case 'seat':
+      s.started = true
+      game.welcome()
+      break
+    case 'table': {
+      const t = s.tables[i]
+      if (!t.phase && !s.queue.length) {
+        ui.open('decorate')
+        ui.tab = 1
+        ui.selectedTable = i
+        ui.render()
+        return
+      }
+      if (t.phase === 1) {
+        ui.open('order', i)
+        return
+      }
+      if (t.phase === 2) {
+        ui.open('heat', i)
+        return
+      }
+      if (t.phase === 4) {
+        notify(W.guests[t.guest].eat)
+        return
+      }
+      s.started = true
+      game.act(i)
+      break
+    }
+    case 'swapJob':
+      ui.pickIndex = i
+      ui.key = 'pick'
+      ui.search = ''
+      ui.group = -1
+      ui.page = 0
+      ui.taste = -1
+      reset = true
+      break
+    case 'choose':
+    case 'backPick':
+      if (k === 'choose' && s.menu.includes(i) && foods[i].type === foods[ui.jobOrder[ui.pickIndex]].type)
+        ui.jobOrder[ui.pickIndex] = i
+      ui.key = 'job'
+      reset = true
+      break
+    case 'course':
+      ui.tab = i
+      ui.page = 0
+      ui.group = -1
+      ui.taste = -1
+      ui.search = ''
+      reset = true
+      break
+    case 'dish': {
+      const t = s.tables[ui.idx]
+      if (
+        game.choose(ui.idx, i) &&
+        foods[i].type === 0 &&
+        t.order.includes(i) &&
+        ui.tab === 0 &&
+        t.order.length === 1
+      ) {
+        ui.tab = 1
+        ui.page = 0
+        ui.group = -1
+        ui.taste = -1
+        ui.search = ''
+        reset = true
+      }
+      break
+    }
+    case 'clearOrder':
+      s.tables[ui.idx].order = []
+      ui.tab = 0
+      ui.page = 0
+      ui.group = -1
+      ui.taste = -1
+      ui.search = ''
+      reset = true
+      break
+    case 'quick':
+      s.started = true
+      game.quick(i)
+      break
+    case 'start':
+      if (game.act(i)) {
+        s.started = true
+        ui.open('heat', i)
+        return
+      }
+      break
+    case 'heatNow': {
+      if (game.tryHeat(i, ui.heldHeat ?? ui.heatPoint)) leave()
+      else ui.open('heat', i)
+      return
+    }
+    case 'skipHeat':
+      game.heat(i, 0)
+      leave()
+      return
+    case 'tab':
+      ui.tab = i
+      reset = true
+      break
+    case 'type':
+      ui.tab = i
+      ui.group = -1
+      ui.page = 0
+      reset = true
+      break
+    case 'page':
+      ui.page += i
+      reset = true
+      break
+    case 'recipe':
+      ui.key = 'recipe'
+      ui.idx = i
+      reset = true
+      break
+    case 'toMenu':
+      ui.key = 'menu'
+      reset = true
+      break
+    case 'feature':
+      s.featured[foods[i].type] = s.featured[foods[i].type] === i ? -1 : i
+      break
+    case 'learn':
+      game.research([i])
+      break
+    case 'learn10':
+      game.research(
+        ui
+          .filtered()
+          .map((f) => f.id)
+          .filter((id) => !s.menu.includes(id) && canStudy(s, id))
+          .slice(0, 10),
+      )
+      break
+    case 'hire':
+      game.hire(i)
+      break
+    case 'train':
+      game.train(i)
+      break
+    case 'wake':
+      game.wake(i)
+      break
+    case 'answer':
+      ui.storyChoice = i
+      game.collectStory(ui.idx, i)
+      break
+    case 'claim':
+      game.claim()
+      reset = true
+      break
+    case 'tableSel':
+      ui.selectedTable = i - 1
+      break
+    case 'purchase':
+      if (game.purchase(i)) {
+        if (i >= 3) {
+          notify(O.arranged)
+          break
+        }
+        s.tables.forEach((t, j) => {
+          if (ui.selectedTable === -1 || ui.selectedTable === j) t.style = i
+        })
+      }
+      break
+    case 'style':
+      s.tables.forEach((t, j) => {
+        if (ui.selectedTable === -1 || ui.selectedTable === j) t.style = i
+      })
+      leave()
+      return
+    case 'expand':
+      if (game.expand()) {
+        view.scrollTop = 0
+        leave()
+        return
+      }
+      break
+    case 'place':
+      if (game.place(i)) notify(O.arranged)
+      break
+    case 'tidy':
+      game.tidy()
+      notify(O.arranged)
+      break
+    case 'pair':
+      if (game.pair(i)) notify(O.arranged)
+      break
+    case 'stow':
+      s.props = s.props.filter((p) => p.id !== i)
+      break
+    case 'buy':
+    case 'bulk':
+      game.buy(i, k === 'buy' ? 1 : 10)
+      break
+    case 'slot':
+      if (ui.slot >= 0) slots(ui.slot, i)
+      else if (s.slots[i] >= 0) ui.slot = i
+      break
+    case 'sort':
+      s.slots.sort((a, b) => (a < 0 ? 100 : a) - (b < 0 ? 100 : b))
+      ui.slot = -1
+      break
+    case 'gift':
+      game.gift()
+      break
+    case 'crop':
+      ui.crop = i
+      break
+    case 'plant':
+      game.plant(i, ui.crop)
+      break
+    case 'plantAll':
+      s.plots.forEach((_, j) => game.plant(j, ui.crop))
+      break
+    case 'harvest':
+      game.harvest(i)
+      break
+    case 'harvestAll':
+      s.plots.forEach((_, j) => game.harvest(j))
+      break
+    case 'water':
+      game.water(i)
+      break
+    case 'pet':
+      game.pet()
+      break
+    case 'explore':
+      game.cat()
+      break
+    case 'reroll':
+      game.reroll()
+      ui.jobOrder = game.request().suggestions
+      break
+    case 'jobRecipe': {
+      const r = game.request(),
+        type =
+          r.types.find(
+            (k) =>
+              !s.menu.some((id) => foods[id].type === k && foods[id].taste === r.taste) &&
+              foods.some((f) => f.type === k && f.taste === r.taste),
+          ) ?? r.types[0]
+      ui.open('menu', type)
+      ui.taste = r.taste
+      ui.render()
+      return
+    }
+    case 'deliver':
+      game.deliver(ui.jobOrder)
+      break
+  }
+  if (ui.key) ui.render(!reset)
+}
+function trigger(cmd: string) {
+  if (paused && ['seat', 'table', 'quick'].includes(cmd.split(':')[0])) return
+  engaged = true
+  play('tap')
+  music()
+  action(cmd)
+  flush()
+  update()
+  persist()
+}
+document.addEventListener('click', (e) => {
+  const node = e.target as HTMLElement
+  if (node === ui.modal) {
+    if (ui.key === 'pick') trigger('backPick')
+    else if (ui.key === 'counter' && ui.dipIndex >= 0) trigger('backOrder')
+    else leave()
+    return
+  }
+  const cmd = node.closest<HTMLElement>('[data-a]')?.dataset.a
+  if (cmd) trigger(cmd)
+})
+file.onchange = async () => {
+  try {
+    const f = file.files?.[0]
+    if (!f) return
+    if (f.size > 4e6) throw Error()
+    ui.candidate = decode(await f.text())
+    ui.open('importSave')
+  } catch {
+    notify(L.importFail)
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') leave()
+  if (e.code === 'Space' && !ui.key && e.target === document.body) {
+    e.preventDefault()
+    trigger('pause')
+  }
+})
+ui.modal.addEventListener('change', (e) => {
+  const el = e.target as HTMLSelectElement
+  if (el.id === 'group' || el.id === 'filter' || el.id === 'taste') {
+    ui[el.id] = Number(el.value)
+    ui.page = 0
+    ui.render(false)
+  }
+})
+function changeSearch() {
+  const el = document.querySelector<HTMLInputElement>('#search')
+  if (!el) return
+  const cursor = el.selectionStart ?? el.value.length
+  ui.search = el.value
+  ui.page = 0
+  ui.render(false)
+  el.setSelectionRange(cursor, cursor)
+}
+ui.modal.addEventListener('input', (e) => {
+  if ((e.target as HTMLElement).id === 'search' && !(e as InputEvent).isComposing) changeSearch()
+})
+ui.modal.addEventListener('compositionend', changeSearch)
+
+let dragging = -1,
+  origin = { x: 0, y: 0 },
+  moved = false
+ui.modal.addEventListener('pointerdown', (e) => {
+  if (
+    e.isPrimary &&
+    e.button === 0 &&
+    ui.key === 'heat' &&
+    (e.target as HTMLElement).closest('[data-a^="heatNow:"]')
+  ) {
+    ui.heldHeat = ui.heatPoint
+  }
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-slot]')
+  if (!el) return
+  origin = { x: e.clientX, y: e.clientY }
+  dragging = Number(el.dataset.slot)
+  moved = false
+})
+ui.modal.addEventListener('pointermove', (e) => {
+  if (dragging < 0) return
+  if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 7) moved = true
+  if (moved) {
+    const el = ui.modal.querySelector<HTMLElement>('[data-slot="' + dragging + '"]')
+    if (el) {
+      el.style.transform = 'translate(' + (e.clientX - origin.x) + 'px,' + (e.clientY - origin.y) + 'px)'
+      el.classList.add('drag')
+    }
+  }
+})
+document.addEventListener('pointerup', (e) => {
+  if (ui.heldHeat !== null)
+    window.setTimeout(() => {
+      if (ui.key === 'heat' && !ui.modal.querySelector(':active')) ui.heldHeat = null
+    }, 350)
+  if (dragging < 0) return
+  if (moved) {
+    const dest = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-slot]')
+    if (dest) slots(dragging, Number(dest.dataset.slot))
+    ui.render()
+    persist()
+  }
+  dragging = -1
+})
+document.addEventListener('pointercancel', () => {
+  ui.heldHeat = null
+  if (dragging >= 0) {
+    dragging = -1
+    ui.render()
+  }
+})
+document.addEventListener('visibilitychange', () => {
+  persist()
+  music()
+})
+window.addEventListener('pagehide', () => {
+  persist()
+  ui.cloud.disconnect()
+  if (ui.key === 'cloud') leave()
+})
+window.addEventListener('storage', (e) => {
+  if (e.key === saveKey && e.newValue === null && !loading.hidden) return
+  if (e.key === saveKey && e.newValue === null) restart()
+})
+async function start() {
+  await scene.start(game.s)
+  const resize = () => {
+    scene.resize()
+    document.documentElement.style.setProperty('--u', String(scene.u))
+    host.classList.toggle('tall', scene.portrait)
+    host.classList.toggle('phone', scene.phone)
+    update()
+  }
+  new ResizeObserver(resize).observe(host)
+  resize()
+  loading.hidden = true
+  if (savedRecovery) notify(messages.old)
+  let last = 0,
+    lastSec = 0,
+    lastSave = 0
+  scene.app.ticker.maxFPS = 60
+  scene.app.ticker.add((t) => {
+    if (document.hidden) return
+    const dt = Math.min(t.deltaMS, 100) / 1000,
+      now = performance.now()
+    if (!paused && !ui.key) game.tick(dt * game.s.speed)
+    if (!paused && !ui.key) scene.render(game.s, dt)
+    if (game.events.length) {
+      flush()
+      last = 0
+    }
+    if (!ui.key && now - last >= 140) {
+      last = now
+      drawHud(game, scene, paused)
+    }
+    if (now - lastSec > 1000) {
+      lastSec = now
+      if (ui.key === 'garden') ui.refreshCrops(Date.now())
+      if (ui.key === 'cat') ui.render()
+    }
+    if (now - lastSave > 4000) {
+      lastSave = now
+      persist()
+      if (!ui.key && ui.cloud.shouldUpload(game.s)) syncCloud('write')
+    }
+    if (ui.key === 'heat' && !document.hidden) {
+      const needle = document.querySelector<HTMLElement>('#needle')!,
+        button = document.querySelector<HTMLElement>('.heatAction')!
+      const elapsed = now - ui.heatAt,
+        pace = game.s.pace
+      ui.heatPoint = ui.heldHeat ?? heatPos(elapsed, pace)
+      const sweet = inZone(ui.heatPoint, pace)
+      needle.style.left = ui.heatPoint * 100 + '%'
+      if (sweet !== button.classList.contains('sweet')) {
+        button.classList.toggle('sweet', sweet)
+        needle.parentElement!.classList.toggle('sweet', sweet)
+        button.textContent = sweet ? H.ready : X.fire
+      }
+      if (elapsed >= heatLimit(pace) && ui.heldHeat === null) {
+        game.heat(ui.idx, 0)
+        leave()
+        flush()
+        persist()
+      }
+    }
+  })
+}
+start().catch((e) => {
+  console.error(e)
+  loading.innerHTML = '<p>' + L.loadFailed + '</p><button>' + L.retry + '</button>'
+  loading.onclick = () => location.reload()
+})

@@ -1,0 +1,386 @@
+[
+  {
+    "id": 0,
+    "name": "川渝麻辣锅",
+    "type": 0,
+    "ingredient": 8
+  },
+  {
+    "id": 1,
+    "name": "清鲜素汤锅",
+    "type": 0,
+    "ingredient": 12
+  },
+  {
+    "id": 2,
+    "name": "海鲜酸汤锅",
+    "type": 0,
+    "ingredient": 6
+  },
+  {
+    "id": 3,
+    "name": "地方特色锅",
+    "type": 0,
+    "ingredient": 8
+  },
+  {
+    "id": 4,
+    "name": "牛肉与牛杂",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 5,
+    "name": "畜禽与内脏",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 6,
+    "name": "河海鲜水产",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 7,
+    "name": "丸滑与酿物",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 8,
+    "name": "时令鲜蔬",
+    "type": 1,
+    "ingredient": 0
+  },
+  {
+    "id": 9,
+    "name": "菌菇与藻类",
+    "type": 1,
+    "ingredient": 12
+  },
+  {
+    "id": 10,
+    "name": "豆品与蛋类",
+    "type": 1,
+    "ingredient": 7
+  },
+  {
+    "id": 11,
+    "name": "粉面饺糕",
+    "type": 1,
+    "ingredient": 9
+  },
+  {
+    "id": 12,
+    "name": "炸煎烤小吃",
+    "type": 2,
+    "ingredient": 1
+  },
+  {
+    "id": 13,
+    "name": "凉拌与卤味",
+    "type": 2,
+    "ingredient": 0
+  },
+  {
+    "id": 14,
+    "name": "主食小吃",
+    "type": 2,
+    "ingredient": 9
+  },
+  {
+    "id": 15,
+    "name": "甜品与糕团",
+    "type": 2,
+    "ingredient": 9
+  },
+  {
+    "id": 16,
+    "name": "清茶与花茶",
+    "type": 3,
+    "ingredient": 13
+  },
+  {
+    "id": 17,
+    "name": "鲜果与果茶",
+    "type": 3,
+    "ingredient": 10
+  },
+  {
+    "id": 18,
+    "name": "奶茶与牛乳",
+    "type": 3,
+    "ingredient": 11
+  },
+  {
+    "id": 19,
+    "name": "中式特色饮",
+    "type": 3,
+    "ingredient": 13
+  },
+  {
+    "id": 20,
+    "name": "西北炖汤锅",
+    "type": 0,
+    "ingredient": 8
+  },
+  {
+    "id": 21,
+    "name": "海味白汤锅",
+    "type": 0,
+    "ingredient": 6
+  },
+  {
+    "id": 22,
+    "name": "中原山珍锅",
+    "type": 0,
+    "ingredient": 12
+  },
+  {
+    "id": 23,
+    "name": "江南家烧锅",
+    "type": 0,
+    "ingredient": 8
+  },
+  {
+    "id": 24,
+    "name": "南北酸香锅",
+    "type": 0,
+    "ingredient": 8
+  },
+  {
+    "id": 25,
+    "name": "异域风味锅",
+    "type": 0,
+    "ingredient": 11
+  },
+  {
+    "id": 26,
+    "name": "特色涮羊肉",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 27,
+    "name": "鲜切涮牛肉",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 28,
+    "name": "地方涮猪肉",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 29,
+    "name": "鸡鸭禽肉片",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 30,
+    "name": "内脏与蹄筋",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 31,
+    "name": "香肠与腊味",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 32,
+    "name": "鲜切河湖鱼",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 33,
+    "name": "鲜嫩海鱼片",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 34,
+    "name": "贝类与海螺",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 35,
+    "name": "虾蟹与鱿鱼",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 36,
+    "name": "手打鱼虾滑",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 37,
+    "name": "肉丸与福袋",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 38,
+    "name": "叶菜与菜苗",
+    "type": 1,
+    "ingredient": 0
+  },
+  {
+    "id": 39,
+    "name": "瓜果与鲜豆",
+    "type": 1,
+    "ingredient": 0
+  },
+  {
+    "id": 40,
+    "name": "根茎与薯藕",
+    "type": 1,
+    "ingredient": 0
+  },
+  {
+    "id": 41,
+    "name": "鲜笋与菜梗",
+    "type": 1,
+    "ingredient": 0
+  },
+  {
+    "id": 42,
+    "name": "菌菇与木耳",
+    "type": 1,
+    "ingredient": 12
+  },
+  {
+    "id": 43,
+    "name": "海带与藻菜",
+    "type": 1,
+    "ingredient": 6
+  },
+  {
+    "id": 44,
+    "name": "豆腐与豆花",
+    "type": 1,
+    "ingredient": 7
+  },
+  {
+    "id": 45,
+    "name": "豆皮与面筋",
+    "type": 1,
+    "ingredient": 7
+  },
+  {
+    "id": 46,
+    "name": "米线与宽粉",
+    "type": 1,
+    "ingredient": 9
+  },
+  {
+    "id": 47,
+    "name": "面片与面疙瘩",
+    "type": 1,
+    "ingredient": 9
+  },
+  {
+    "id": 48,
+    "name": "饺子与馄饨",
+    "type": 1,
+    "ingredient": 9
+  },
+  {
+    "id": 49,
+    "name": "年糕与米粿",
+    "type": 1,
+    "ingredient": 9
+  },
+  {
+    "id": 50,
+    "name": "素丸与素酿",
+    "type": 1,
+    "ingredient": 7
+  },
+  {
+    "id": 51,
+    "name": "蛋饺与肉酿",
+    "type": 1,
+    "ingredient": 1
+  },
+  {
+    "id": 52,
+    "name": "北方面点小吃",
+    "type": 2,
+    "ingredient": 9
+  },
+  {
+    "id": 53,
+    "name": "江南甜糕点心",
+    "type": 2,
+    "ingredient": 9
+  },
+  {
+    "id": 54,
+    "name": "炭烤与铁板",
+    "type": 2,
+    "ingredient": 1
+  },
+  {
+    "id": 55,
+    "name": "地方米面小食",
+    "type": 2,
+    "ingredient": 9
+  },
+  {
+    "id": 56,
+    "name": "腌菜与凉菜",
+    "type": 2,
+    "ingredient": 0
+  },
+  {
+    "id": 57,
+    "name": "甜汤与甜水",
+    "type": 2,
+    "ingredient": 10
+  },
+  {
+    "id": 58,
+    "name": "果汁与气泡水",
+    "type": 3,
+    "ingredient": 10
+  },
+  {
+    "id": 59,
+    "name": "名茶与谷物茶",
+    "type": 3,
+    "ingredient": 13
+  },
+  {
+    "id": 60,
+    "name": "酸奶与咸奶茶",
+    "type": 3,
+    "ingredient": 11
+  },
+  {
+    "id": 61,
+    "name": "花果植物清饮",
+    "type": 3,
+    "ingredient": 13
+  },
+  {
+    "id": 62,
+    "name": "奶咖与黑咖",
+    "type": 3,
+    "ingredient": 11
+  },
+  {
+    "id": 63,
+    "name": "无醇果香特调",
+    "type": 3,
+    "ingredient": 10
+  }
+]

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#154c40" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="/icon-96.png" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta
+      name="description"
+      content="在暖呼呼的猫巷里招待动物客人，用心调配锅底和小料，闲时听各地风物故事，攒下口碑慢慢开起分店。"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>猫巷暖火锅</title>
+  </head>
+  <body>
+    <main id="game">
+      <div id="view">
+        <div id="world"><div id="hits"></div></div>
+      </div>
+      <div id="hud"></div>
+    </main>
+    <div id="modal" hidden></div>
+    <div id="toast" role="status"></div>
+    <div id="loading"><img src="/icon-192.png" alt="" /><strong>猫巷暖火锅</strong><span>加载中…</span></div>
+    <input type="file" id="import" hidden accept=".json,application/json" />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

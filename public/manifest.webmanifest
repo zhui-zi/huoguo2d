@@ -1,0 +1,25 @@
+{
+  "name": "猫巷暖火锅",
+  "short_name": "猫巷暖火锅",
+  "description": "在暖呼呼的猫巷里招待动物客人，用心调配锅底和小料，闲时听各地风物故事，攒下口碑慢慢开起分店。",
+  "lang": "zh-Hans",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#154c40",
+  "background_color": "#154c40",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

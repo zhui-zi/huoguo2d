@@ -1,0 +1,233 @@
+[
+  {
+    "id": 0,
+    "name": "暖锅招待1桌",
+    "metric": "served",
+    "target": 1,
+    "action": "close"
+  },
+  {
+    "id": 1,
+    "name": "热气招待3桌",
+    "metric": "served",
+    "target": 3,
+    "action": "close"
+  },
+  {
+    "id": 2,
+    "name": "试着研发1道菜",
+    "metric": "learned",
+    "target": 1,
+    "action": "menu"
+  },
+  {
+    "id": 3,
+    "name": "飘香招待6桌",
+    "metric": "served",
+    "target": 6,
+    "action": "close"
+  },
+  {
+    "id": 4,
+    "name": "翻阅1篇旧故事",
+    "metric": "read",
+    "target": 1,
+    "action": "album:1"
+  },
+  {
+    "id": 5,
+    "name": "招待12桌解馋客",
+    "metric": "served",
+    "target": 12,
+    "action": "close"
+  },
+  {
+    "id": 6,
+    "name": "请个勤快保洁",
+    "metric": "cleaner",
+    "target": 1,
+    "action": "crew"
+  },
+  {
+    "id": 7,
+    "name": "小菜园收菜1次",
+    "metric": "harvested",
+    "target": 1,
+    "action": "garden"
+  },
+  {
+    "id": 8,
+    "name": "暖心招待18桌",
+    "metric": "served",
+    "target": 18,
+    "action": "close"
+  },
+  {
+    "id": 9,
+    "name": "办妥1次街坊托付",
+    "metric": "deliveries",
+    "target": 1,
+    "action": "job"
+  },
+  {
+    "id": 10,
+    "name": "研发攒够10道菜",
+    "metric": "learned",
+    "target": 10,
+    "action": "menu"
+  },
+  {
+    "id": 11,
+    "name": "沸腾招待36桌",
+    "metric": "served",
+    "target": 36,
+    "action": "close"
+  },
+  {
+    "id": 12,
+    "name": "招位热心迎宾",
+    "metric": "host",
+    "target": 1,
+    "action": "crew"
+  },
+  {
+    "id": 13,
+    "name": "给伙计培训1次",
+    "metric": "trained",
+    "target": 1,
+    "action": "crew"
+  },
+  {
+    "id": 14,
+    "name": "舒心招待48桌",
+    "metric": "served",
+    "target": 48,
+    "action": "close"
+  },
+  {
+    "id": 15,
+    "name": "张罗1场家乡宴",
+    "metric": "feasts",
+    "target": 1,
+    "action": "job"
+  },
+  {
+    "id": 16,
+    "name": "红火招待60桌",
+    "metric": "served",
+    "target": 60,
+    "action": "close"
+  },
+  {
+    "id": 17,
+    "name": "添置1件新家具",
+    "metric": "bought",
+    "target": 1,
+    "action": "decorate"
+  },
+  {
+    "id": 18,
+    "name": "招待72桌来客",
+    "metric": "served",
+    "target": 72,
+    "action": "close"
+  },
+  {
+    "id": 19,
+    "name": "找位麻利跑堂",
+    "metric": "runner",
+    "target": 1,
+    "action": "crew"
+  },
+  {
+    "id": 20,
+    "name": "迎进12种小食客",
+    "metric": "patrons",
+    "target": 12,
+    "action": "close"
+  },
+  {
+    "id": 21,
+    "name": "款待96桌街坊",
+    "metric": "served",
+    "target": 96,
+    "action": "close"
+  },
+  {
+    "id": 22,
+    "name": "迎客满120桌",
+    "metric": "served",
+    "target": 120,
+    "action": "close"
+  },
+  {
+    "id": 23,
+    "name": "请位稳当掌勺",
+    "metric": "chef",
+    "target": 1,
+    "action": "crew"
+  },
+  {
+    "id": 24,
+    "name": "集齐24篇猫巷事",
+    "metric": "read",
+    "target": 24,
+    "action": "album:1"
+  },
+  {
+    "id": 25,
+    "name": "掌握100道好菜",
+    "metric": "menu",
+    "target": 100,
+    "action": "menu"
+  },
+  {
+    "id": 26,
+    "name": "掌握300道佳肴",
+    "metric": "menu",
+    "target": 300,
+    "action": "menu"
+  },
+  {
+    "id": 27,
+    "name": "掌握640道菜",
+    "metric": "menu",
+    "target": 640,
+    "action": "menu"
+  },
+  {
+    "id": 28,
+    "name": "掌握1000道拿手菜",
+    "metric": "menu",
+    "target": 1000,
+    "action": "menu"
+  },
+  {
+    "id": 29,
+    "name": "结识36位熟客",
+    "metric": "patrons",
+    "target": 36,
+    "action": "album"
+  },
+  {
+    "id": 30,
+    "name": "掌握1500道拿手菜",
+    "metric": "menu",
+    "target": 1500,
+    "action": "menu"
+  },
+  {
+    "id": 31,
+    "name": "读完72篇见面故事",
+    "metric": "read",
+    "target": 72,
+    "action": "album:1"
+  },
+  {
+    "id": 32,
+    "name": "掌握2048道拿手菜",
+    "metric": "menu",
+    "target": 2048,
+    "action": "menu"
+  }
+]
