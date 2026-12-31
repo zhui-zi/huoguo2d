@@ -16,6 +16,9 @@ import {
 import { appetite, dining, fillOrder, isReady, toggleFood } from './orders.ts'
 import { arranged, dress, O } from './furnish.ts'
 import { H, inZone } from './heat.ts'
+import { crops, gardenAt, waterBonus } from './garden.ts'
+import { insightRates, researchPlan } from './research.ts'
+import researchText from './research.json' with { type: 'json' }
 import {
   D,
   opensAt,
@@ -39,7 +42,6 @@ import {
   daily,
   combo,
   extras,
-  canStudy,
   activePairs,
   localBonus,
   likes,
@@ -130,6 +132,7 @@ export function initial() {
     choices: Array(W.guests.length * 2).fill(-1) as number[],
     tasks: 0,
     harvests: 0,
+    insightSpent: 0,
     menu: [...initialRecipes],
     featured: [-1, -1, -1, -1],
     sold: zeros(foods.length),
@@ -181,7 +184,7 @@ export const progress = (s: State) => {
   return missions.map((m) => metrics[m.metric])
 }
 export const target = (i: number) => missions[i]?.target ?? Infinity
-export const researchCost = (id: number) => [30, 23, 18, 16][foods[id].type]
+export { researchCost } from './research.ts'
 export const trainCost = (lv: number) => lv * 65
 export const expandCost = (s: State) => [160, 360, 620, 920][s.tables.length - 2] ?? Infinity
 export const expandAt = (s: State) => [5, 16, 30, 50][s.tables.length - 2] ?? Infinity
@@ -442,6 +445,7 @@ export class Game {
     }
     this.emit('depart', i, t.guest)
     this.emit('cash', i, t.paid)
+    this.emit('insight', undefined, insightRates.table + (t.perfect ? insightRates.perfect : 0))
     if (visits === 1 || visits === 3) this.emit('story', t.guest * 2 + Number(visits === 3))
     const drop = [2, 4, 2, 5, 3, 2][this.roll(6)]
     s.bag[drop]++
@@ -562,17 +566,13 @@ export class Game {
   }
   research(ids: number[]) {
     const s = this.s
-    let count = 0
-    for (const id of ids) {
-      if (!foods[id] || !canStudy(s, id) || s.menu.includes(id)) continue
-      if (!s.bag[2] || s.coins < researchCost(id)) break
-      s.bag[2]--
-      s.coins -= researchCost(id)
-      s.menu.push(id)
-      count++
-    }
-    if (!count) return this.fail((s.bag[2] ? L.coin : items[2].name) + L.notEnough)
-    this.emit('learn', ids[0], count)
+    const plan = researchPlan(s, ids)
+    if (!plan.ids.length) return this.fail(plan.missing ? plan.missing + L.notEnough : researchText.cancelled)
+    s.coins -= plan.cost.coins
+    s.insightSpent += plan.cost.insight
+    plan.cost.stock.forEach((n, id) => (s.bag[id] -= n))
+    s.menu.push(...plan.ids)
+    this.emit('learn', plan.ids[0], plan.ids.length)
     return true
   }
   buy(id: number, n: number) {
@@ -749,28 +749,31 @@ export class Game {
   }
   plant(i: number, crop: number, now = Date.now()) {
     const p = this.s.plots[i]
-    if (this.s.totals.served >= 6 && p.crop === -1) {
+    if (this.s.totals.served >= gardenAt && p.crop === -1 && crops[crop]) {
       p.crop = crop
       p.watered = false
-      p.until = now + [35, 60, 85][crop] * 1000
+      p.until = now + crops[crop].seconds * 1000
     }
   }
   water(i: number, now = Date.now()) {
     const p = this.s.plots[i]
     if (p.crop >= 0 && !p.watered && p.until > now) {
       p.watered = true
-      p.until -= 15000
+      p.until -= waterBonus * 1000
     }
   }
   harvest(i: number, now = Date.now()) {
     const s = this.s,
       p = s.plots[i]
     if (p.crop < 0 || p.until > now) return
-    this.give([0, 1, 12][p.crop], [10, 7, 9][p.crop])
+    const crop = crops[p.crop]
+    this.give(crop.item, crop.amount)
     this.give(6 + this.roll(8), 4)
     this.advance({ kind: 'crop', id: p.crop })
     s.harvests++
+    this.emit('insight', undefined, insightRates.harvest)
     p.crop = -1
+    p.watered = false
     p.until = 0
   }
   pet(now = Date.now()) {
@@ -827,6 +830,7 @@ export class Game {
     this.record('sales', amount)
     s.lastJob = s.totals.served
     s.deliveries++
+    this.emit('insight', undefined, insightRates.delivery)
     this.advance({ kind: 'delivery', id: 0 })
     if (r.feast) {
       s.feasts++

@@ -1,4 +1,5 @@
 import { nextStory, Q } from './quests.ts'
+import { gardenAt } from './garden.ts'
 import { D, opensAt, restock } from './condiments.ts'
 import service from './service.json' with { type: 'json' }
 import { B, city, growth } from './chain.ts'
@@ -17,6 +18,10 @@ import {
   Volume2,
   RotateCcw,
   ArrowLeft,
+  CircleHelp,
+  Sprout,
+  Clock3,
+  Droplet,
   Mail,
   Sparkles,
   ArrowDown,
@@ -43,6 +48,10 @@ const symbols = {
   Volume2,
   RotateCcw,
   ArrowLeft,
+  CircleHelp,
+  Sprout,
+  Clock3,
+  Droplet,
   Mail,
   Sparkles,
   ArrowDown,
@@ -105,7 +114,7 @@ export function drawHud(game: Game, scene: Scene, paused: boolean) {
     available = s.crew.some((c, i) => !c.level && n >= hireAt[i])
   const toolbar = navs
     .map((k, i) => {
-      if (n < [0, 12, 0, 1, 0, 6, 0][i]) return ''
+      if (n < [0, 12, 0, 1, 0, gardenAt, 0][i]) return ''
       const badge = [
         false,
         lazy || available,

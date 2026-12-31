@@ -10,6 +10,12 @@ import { H, passes } from './heat.ts'
 import morphdom from 'morphdom'
 import messages from './messages.json' with { type: 'json' }
 import { counterPanel } from './counterPanel.ts'
+import { gardenPanel } from './gardenPanel.ts'
+import { gardenLayout } from './gardenLayout.ts'
+import { crops } from './garden.ts'
+import { earnings, researchBar, trialDetails, trialProgress } from './researchPanel.ts'
+import { researchPlan, shortage, trial } from './research.ts'
+import researchText from './research.json' with { type: 'json' }
 import { D, opensAt } from './condiments.ts'
 import service from './service.json' with { type: 'json' }
 import {
@@ -57,7 +63,6 @@ import {
   staffCount,
   target,
   progress,
-  researchCost,
   trainCost,
   expandAt,
   expandCost,
@@ -104,6 +109,9 @@ export class Panels {
   page = 0
   slot = -1
   crop = 0
+  gardenLayout = gardenLayout(innerWidth, innerHeight)
+  fromGarden = false
+  supplyRecipe = -1
   storyChoice = -1
   jobOrder: number[] = []
   dipIndex = -1
@@ -120,6 +128,13 @@ export class Panels {
     return this.game.s
   }
   open(key: string, n = 0) {
+    if (key !== 'garden' && key !== 'bag') this.supplyRecipe = -1
+    else if (this.key === 'recipe') {
+      this.supplyRecipe = this.idx
+      const crop = crops.findIndex((c) => c.item === trial(this.idx).ingredient)
+      if (key === 'garden') this.crop = Math.max(crop, 0)
+    }
+    this.fromGarden = key === 'bag' && (this.key === 'garden' || (this.key === 'bag' && this.fromGarden))
     this.cloud.confirm = undefined
     this.reviewStep = -1
     this.rechoose = false
@@ -128,6 +143,7 @@ export class Panels {
     this.key = key
     this.idx = n
     this.tab = 0
+    if (key === 'recipe') this.tab = foods[n].type
     this.slot = -1
     this.storyChoice = -1
     if (key === 'chain' || key === 'bag' || key === 'album' || key === 'settings' || key === 'accounts')
@@ -166,6 +182,8 @@ export class Panels {
   }
   close() {
     this.key = this.painted = ''
+    this.supplyRecipe = -1
+    this.fromGarden = false
     document.querySelector<HTMLElement>('#game')!.inert = false
     this.modal.hidden = true
     this.modal.innerHTML = ''
@@ -196,7 +214,7 @@ export class Panels {
       album: () => this.album(),
       tale: () => this.tale(),
       bag: () => this.bag(),
-      garden: () => this.garden(),
+      garden: () => gardenPanel(this),
       cat: () => this.cat(),
       accounts: () => this.accounts(),
       settings: () => this.settings(),
@@ -422,14 +440,15 @@ export class Panels {
 
   filtered() {
     const s = this.s
+    const known = new Set(s.menu)
     return foods.filter(
       (f) =>
         f.type === this.tab &&
         (this.taste < 0 || f.taste === this.taste) &&
         (this.group < 0 || this.group === f.group) &&
         (!this.filter ||
-          (this.filter === 3 && canStudy(s, f.id) && !s.menu.includes(f.id)) ||
-          (this.filter < 3 && s.menu.includes(f.id) === (this.filter === 1))) &&
+          (this.filter === 3 && canStudy(s, f.id) && !known.has(f.id) && !shortage(s, f.id)) ||
+          (this.filter < 3 && known.has(f.id) === (this.filter === 1))) &&
         f.name.includes(this.search.trim()),
     )
   }
@@ -447,9 +466,10 @@ export class Panels {
         '/' +
         foods.filter((f) => f.type === i).length,
     )
-    const toLearn = list
-      .filter((f) => !s.menu.includes(f.id) && canStudy(s, f.id))
-      .slice(0, Math.min(10, s.bag[2], list.length ? Math.floor(s.coins / researchCost(list[0].id)) : 0))
+    const plan = researchPlan(
+      s,
+      list.map((f) => f.id),
+    )
     const opts = (a: string[], v: number) =>
       a
         .map((name, i) => (name ? `<option value="${i}" ${v === i ? 'selected' : ''}>${name}</option>` : ''))
@@ -458,29 +478,27 @@ export class Panels {
       L.groups.map((name, i) => (groups[i].type === this.tab ? name : '')),
       this.group,
     )}</select><select id="taste"><option value="-1">${L.taste}</option>${opts(L.tastes, this.taste)}</select><select id="filter">${opts([L.all, L.learned, L.locked, service.available], this.filter)}</select></div>`
-    const top = row(
-      btn('combo', C.combo),
-      '<b>' + icon(14) + s.bag[2] + '</b>',
-      chip(L.collect + ' ' + s.menu.length + ' / ' + foods.length),
-      btn(
-        'learn10',
-        toLearn.length
-          ? L.develop +
-              ' ×' +
-              toLearn.length +
-              ' ' +
-              coin(toLearn.reduce((a, f) => a + researchCost(f.id), 0))
-          : L.developTen,
-        'primary',
-        !toLearn.length || s.totals.served < 3,
-      ),
-    )
     const cards = list.slice(this.page * count, this.page * count + count).map((f) => {
       const known = s.menu.includes(f.id)
+      const unlocked = canStudy(s, f.id)
+      const status = known
+        ? coin(price(s, f.id))
+        : !unlocked
+          ? required(f.id) + X.table
+          : shortage(s, f.id)
+            ? researchText.short
+            : researchText.ready
+      const mark =
+        s.featured[this.tab] === f.id
+          ? badge(L.featured)
+          : plan.ids.includes(f.id)
+            ? '<span class="batchMark">' + svg('Check') + '</span>'
+            : !known && !unlocked
+              ? svg('Lock')
+              : ''
       return btn(
         'recipe:' + f.id,
-        dish(f.id) +
-          `<b>${f.name}</b>${small(L.tastes[f.taste] + ' · ' + (known ? coin(price(s, f.id)) : canStudy(s, f.id) ? L.develop : required(f.id) + X.table))}${s.featured[this.tab] === f.id ? badge(L.featured) : !known ? svg('Lock') : ''}`,
+        dish(f.id) + `<b>${f.name}</b>${small(L.tastes[f.taste] + ' · ' + status)}${mark}`,
         'card foodcard' + (known ? '' : ' unknown'),
       )
     })
@@ -488,8 +506,7 @@ export class Panels {
       L.menu,
       tabs('type', type, this.tab) +
         filters +
-        top +
-        (s.totals.served < 3 ? hint(after(3) + ' · ' + G.menu) : hint(S.research)) +
+        researchBar(s, plan) +
         (cards.length ? grid(cards, 'recipes') : hint(this.filter === 3 ? messages.none : L.noResult)) +
         row(
           btn('page:-1', '‹', '', !this.page),
@@ -512,19 +529,12 @@ export class Panels {
           L.ingredients + item(f.ingredient) + items[f.ingredient].name,
           X.sold + ' × ' + s.sold[id],
         ) +
-        hint(G.price) +
         (known
-          ? hint(G.menu) +
+          ? hint(G.price) +
+            hint(G.menu) +
             btn('feature:' + id, (s.featured[f.type] === id ? L.cancel : '') + L.featured, 'primary block')
-          : btn(
-              'learn:' + id,
-              !canStudy(s, id)
-                ? B.nextRecipe.replace('{n}', String(required(id)))
-                : L.develop + ' ' + coin(researchCost(id)) + ' ' + icon(14) + '1',
-              'primary block',
-              !canStudy(s, id),
-            )),
-      'compact',
+          : trialDetails(s, id)),
+      known ? 'compact' : 'compact trialPanel',
       'toMenu',
     )
   }
@@ -744,16 +754,20 @@ export class Panels {
     const s = this.s,
       sel = s.slots[this.slot]
     const intro = tabs('tab', [L.bag, L.market], this.tab)
+    const supplies = this.supplyRecipe >= 0 ? [trial(this.supplyRecipe).ingredient, 2] : []
+    const goods = supplies.concat(market.filter((id) => !supplies.includes(id)))
     if (this.tab)
       return this.frame(
         X.shop,
         intro +
-          row(
-            G.auto,
-            btn('autoBuy', L.autoBuy + ' ' + (s.autoBuy ? L.on : L.off), s.autoBuy ? 'green' : ''),
-          ) +
+          (this.supplyRecipe >= 0
+            ? trialProgress(s, this.supplyRecipe, 'market') + hint(researchText.stock)
+            : row(
+                G.auto,
+                btn('autoBuy', L.autoBuy + ' ' + (s.autoBuy ? L.on : L.off), s.autoBuy ? 'green' : ''),
+              )) +
           grid(
-            market.map(
+            goods.map(
               (i) =>
                 `<article class="card goods">${item(i, 'avatar')}<b>${items[i].name}</b>${small(L.stock + ' ×' + s.bag[i])}${row(btn('buy:' + i, coin(unitCosts[i])), btn('bulk:' + i, '×10 ' + coin(unitCosts[i] * 10), 'primary'))}</article>`,
             ),
@@ -785,56 +799,6 @@ export class Panels {
             ? btn(use, sel === 5 ? L.openGift : L.use, 'primary', sel === 5 && !s.bag[5])
             : btn('gift', L.openGift + ' ×' + s.bag[5], 'primary', !s.bag[5]),
         ),
-    )
-  }
-  refreshCrops(now: number) {
-    const plots = this.modal.querySelectorAll('.plot')
-    this.s.plots.forEach((p, i) => {
-      if (p.crop < 0 || !plots[i]) return
-      const el = plots[i].querySelector('button')!
-      if (el.dataset.a === 'harvest:' + i) return
-      const ready = p.until <= now
-      const value = ready ? L.harvest : (p.watered ? '' : L.water + ' ') + timer(p.until)
-      if (el.textContent !== value) el.textContent = value
-      const fill = plots[i].querySelector<HTMLElement>('.bar i')
-      if (fill)
-        fill.style.width = 100 * Math.min(1, 1 - (p.until - now) / ([35, 60, 85][p.crop] * 1000)) + '%'
-      if (ready) {
-        el.dataset.a = 'harvest:' + i
-        el.disabled = false
-        el.classList.add('primary')
-      }
-    })
-  }
-  garden() {
-    const s = this.s,
-      now = Date.now(),
-      closed = s.totals.served < 6
-    return this.frame(
-      X.farm,
-      hint(closed ? R.gardenTip : G.garden + X.plantHint) +
-        tabs('crop', [X.radish, X.bean, items[12].name], this.crop) +
-        hint(this.crop === 1 ? X.barter : G.auto) +
-        grid(
-          s.plots.map((p, i) => {
-            const empty = p.crop < 0,
-              ready = p.until <= now
-            const name = empty ? X.none : [X.radish, X.bean, items[12].name][p.crop]
-            const pic = empty
-              ? icon(5, 'avatar')
-              : p.crop === 1
-                ? dish(320, 'avatar')
-                : item(p.crop === 0 ? 0 : 12, 'avatar')
-            return `<div class="card plot">${pic}<b>${name}</b>${empty ? '' : bar(1 - (p.until - now) / ([35, 60, 85][p.crop] * 1000), 1)}${btn((empty ? 'plant' : ready ? 'harvest' : 'water') + ':' + i, empty ? L.plant : ready ? L.harvest : (p.watered ? '' : L.water + ' ') + timer(p.until), ready && !empty ? 'primary' : '', closed || (!ready && p.watered))}</div>`
-          }),
-          'two',
-        ) +
-        row(
-          btn('plantAll', L.plantAll, '', closed),
-          btn('harvestAll', L.harvestAll, 'primary', closed),
-          btn('bag', L.stock),
-        ),
-      'compact',
     )
   }
   cat() {
@@ -934,6 +898,8 @@ export class Panels {
         G.staff,
         service.crewTip,
         G.menu,
+        S.research,
+        researchText.insight + ' · ' + earnings.join(' · '),
         messages.capped,
         messages.coins,
         G.bag,

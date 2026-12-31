@@ -2,9 +2,17 @@ import { questAction } from './storyPanel.ts'
 import { N } from './cloud.ts'
 import resetText from './reset.json' with { type: 'json' }
 import messages from './messages.json' with { type: 'json' }
+import researchText from './research.json' with { type: 'json' }
 import { D, lowStock, unlocked } from './condiments.ts'
-import { C, canStudy, city } from './chain.ts'
+import { C, city } from './chain.ts'
 import './style.css'
+import './garden.css'
+import './research.css'
+import { GardenScene } from './gardenScene.ts'
+import { gardenLayout } from './gardenLayout.ts'
+import { gardenAt } from './garden.ts'
+import { gardenInput } from './gardenInput.ts'
+import { refreshGarden } from './gardenPanel.ts'
 import { O } from './furnish.ts'
 import { Game, hireAt } from './game.ts'
 import { load, save, download, decode, savedRecovery, clearSave, saveKey } from './save.ts'
@@ -12,7 +20,7 @@ import { Scene } from './scene.ts'
 import { Panels } from './panels.ts'
 import { H, heatPos, heatLimit, inZone } from './heat.ts'
 import { W, L, X, foods } from './data.ts'
-import { drawHud, P, coin, item } from './ui.ts'
+import { drawHud, P, coin, item, img } from './ui.ts'
 
 const host = document.querySelector<HTMLElement>('#game')!
 const view = document.querySelector<HTMLElement>('#view')!
@@ -20,7 +28,9 @@ const previous = load()
 const game = new Game(previous)
 let untouched = previous ? '' : JSON.stringify(game.s)
 const scene = new Scene(document.querySelector<HTMLElement>('#world')!),
-  ui = new Panels(game)
+  ui = new Panels(game),
+  shop = scene.app.stage,
+  garden = new GardenScene()
 const loading = document.querySelector<HTMLElement>('#loading')!
 const toast = document.querySelector<HTMLElement>('#toast')!
 const file = document.querySelector<HTMLInputElement>('#import')!
@@ -65,6 +75,8 @@ function persist() {
 }
 function flush() {
   const notes: string[] = []
+  const harvested = new Map<number, number>()
+  let earned = 0
   for (const e of game.events.splice(0)) {
     const i = e.at!,
       v = e.value!
@@ -81,7 +93,9 @@ function flush() {
       play('cash')
       notes.push('+' + coin(v))
     }
-    if (e.type === 'drop' || e.type === 'item')
+    if (e.type === 'insight') earned += v
+    if (e.type === 'item' && ui.key === 'garden') harvested.set(i, (harvested.get(i) ?? 0) + v)
+    else if (e.type === 'drop' || e.type === 'item')
       notes.push(item(e.type === 'drop' ? v : i) + ' ×' + (e.type === 'drop' ? 1 : v))
     if (e.type === 'boil') play('soup')
     if (e.type === 'level') notes.push(L.levelUp + ' Lv.' + v)
@@ -90,14 +104,51 @@ function flush() {
     if (e.type === 'hire') notes.push(W.staff[i].name + ' · ' + L.staffOn)
     if (e.type === 'train') notes.push(W.staff[i].name + ' Lv.' + game.s.crew[i].level)
   }
-  if (notes.length) notify(notes.slice(-4).join('　'))
+  if (harvested.size)
+    notes.push(Array.from(harvested, ([id, n]) => '<span>' + item(id) + ' ×' + n + '</span>').join(' '))
+  const visible = notes.slice(-4)
+  if (earned)
+    visible.push('<span>' + img('insight', '', 'mini') + researchText.insight + ' +' + earned + '</span>')
+  if (visible.length) notify(visible.join('　'))
 }
+let gardenKey = ''
 function update() {
+  if (ui.key === 'garden') {
+    const layout = ui.gardenLayout
+    scene.app.stage = garden.stage
+    if (gardenKey !== layout.key) {
+      gardenKey = layout.key
+      host.dataset.garden = 'loading'
+      void garden
+        .prepare(layout.key)
+        .then(() => {
+          if (gardenKey !== layout.key) return
+          host.dataset.garden = 'ready'
+          garden.draw(game.s, ui.gardenLayout, view.scrollTop, 0, scene.text.icons7)
+          scene.app.render()
+        })
+        .catch(() => {
+          if (gardenKey === layout.key) host.dataset.garden = 'failed'
+        })
+    }
+    return
+  }
+  if (gardenKey) {
+    gardenKey = ''
+    delete host.dataset.garden
+    garden.clear()
+    scene.app.stage = shop
+  }
   scene.render(game.s, 0)
   drawHud(game, scene, paused)
 }
 function leave() {
-  ui.close()
+  if (ui.key === 'garden' && ui.tab) {
+    ui.tab = 0
+    ui.render()
+  } else if (ui.key === 'bag' && ui.fromGarden) ui.open('garden')
+  else if (ui.supplyRecipe >= 0) ui.open('recipe', ui.supplyRecipe)
+  else ui.close()
   update()
 }
 function slots(a: number, b: number) {
@@ -116,7 +167,8 @@ function restart() {
   paused = false
   engaged = false
   music()
-  leave()
+  ui.close()
+  update()
   notify(resetText.done)
 }
 function syncCloud(op: 'connect' | 'read' | 'download' | 'write') {
@@ -519,13 +571,7 @@ function action(cmd: string) {
       game.research([i])
       break
     case 'learn10':
-      game.research(
-        ui
-          .filtered()
-          .map((f) => f.id)
-          .filter((id) => !s.menu.includes(id) && canStudy(s, id))
-          .slice(0, 10),
-      )
+      game.research(ui.filtered().map((f) => f.id))
       break
     case 'hire':
       game.hire(i)
@@ -599,24 +645,38 @@ function action(cmd: string) {
     case 'gift':
       game.gift()
       break
+    case 'gardenRetry':
+      gardenKey = ''
+      break
     case 'crop':
       ui.crop = i
       break
     case 'plant':
-      game.plant(i, ui.crop)
-      break
     case 'plantAll':
-      s.plots.forEach((_, j) => game.plant(j, ui.crop))
-      break
     case 'harvest':
-      game.harvest(i)
-      break
     case 'harvestAll':
-      s.plots.forEach((_, j) => game.harvest(j))
+    case 'water': {
+      const now = Date.now()
+      const bag = k.startsWith('harvest')
+        ? ui.modal.querySelector('.bagIcon')?.getBoundingClientRect()
+        : undefined
+      s.plots.forEach((p, j) => {
+        if (!k.endsWith('All') && i !== j) return
+        const crop = p.crop
+        if (k === 'water') {
+          if (p.watered) return
+          game.water(j, now)
+          if (p.watered) garden.effect('water', j, crop)
+        } else if (k.startsWith('plant')) {
+          game.plant(j, ui.crop, now)
+          if (crop !== p.crop) garden.effect('plant', j, p.crop)
+        } else {
+          game.harvest(j, now)
+          if (crop !== p.crop) garden.effect('harvest', j, crop, bag)
+        }
+      })
       break
-    case 'water':
-      game.water(i)
-      break
+    }
     case 'pet':
       game.pet()
       break
@@ -656,6 +716,7 @@ function trigger(cmd: string) {
   update()
   persist()
 }
+gardenInput(ui.modal, trigger)
 document.addEventListener('click', (e) => {
   const node = e.target as HTMLElement
   if (node === ui.modal) {
@@ -774,6 +835,9 @@ async function start() {
   await scene.start(game.s)
   const resize = () => {
     scene.resize()
+    ui.gardenLayout = gardenLayout(scene.w, scene.viewport)
+    if (ui.key === 'garden') ui.render()
+    else if (game.s.totals.served >= gardenAt) void garden.prepare(ui.gardenLayout.key).catch(() => {})
     document.documentElement.style.setProperty('--u', String(scene.u))
     host.classList.toggle('tall', scene.portrait)
     host.classList.toggle('phone', scene.phone)
@@ -793,6 +857,7 @@ async function start() {
       now = performance.now()
     if (!paused && !ui.key) game.tick(dt * game.s.speed)
     if (!paused && !ui.key) scene.render(game.s, dt)
+    if (ui.key === 'garden') garden.draw(game.s, ui.gardenLayout, view.scrollTop, dt, scene.text.icons7)
     if (game.events.length) {
       flush()
       last = 0
@@ -801,9 +866,9 @@ async function start() {
       last = now
       drawHud(game, scene, paused)
     }
-    if (now - lastSec > 1000) {
+    if (now - lastSec > (ui.key === 'garden' ? 100 : 1000)) {
       lastSec = now
-      if (ui.key === 'garden') ui.refreshCrops(Date.now())
+      if (ui.key === 'garden') refreshGarden(ui, Date.now())
       if (ui.key === 'cat') ui.render()
     }
     if (now - lastSave > 4000) {

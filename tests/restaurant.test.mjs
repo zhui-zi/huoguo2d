@@ -142,6 +142,9 @@ test('No charge for failed cooking, no negative stock or repeated card spending'
   assert.equal(s.coins, 200 - cost)
   s.totals.served = 3
   s.bag[2] = 1
+  assert.equal(g.research([1]), false)
+  assert.equal(s.bag[2], 1)
+  s.bag[foods[1].ingredient] = 2
   g.research([1, 1, 2])
   assert.equal(s.bag[2], 0)
   assert.ok(s.menu.includes(1) && !s.menu.includes(2))

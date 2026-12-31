@@ -24,7 +24,7 @@ const titles = [
   X.storybook,
   X.shop,
   L.bag,
-  X.farm,
+  P.garden,
   L.cat,
   L.accounts,
   L.settings,

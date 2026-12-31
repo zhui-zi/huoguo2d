@@ -1,5 +1,6 @@
 import { B, city } from './chain.ts'
 import { W, L, foods } from './data.ts'
+import { crops } from './garden.ts'
 import { actor, btn, chip, coin, dish, hint, img, item, row, svg } from './ui.ts'
 import {
   Q,
@@ -43,7 +44,7 @@ function artwork(i: number, t: Task) {
   if (id >= 0) return dish(id, 'thumb') + (t.kind === 'platter' ? spice(t.goal) : '')
   if (t.kind === 'dip') return spice(t.goal)
   if (t.kind === 'prop') return img('props', t.goal - 3, 'thumb')
-  if (t.kind === 'crop') return item([0, 1, 12][t.goal], 'thumb')
+  if (t.kind === 'crop') return item(crops[t.goal].item, 'thumb')
   if (t.kind === 'cat') return img('icons', 7, 'thumb')
   return actor(B.cities[i].guest + 4, 'thumb')
 }

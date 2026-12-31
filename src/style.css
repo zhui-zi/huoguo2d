@@ -1110,6 +1110,9 @@ blockquote {
   opacity: 1;
   top: 14%;
 }
+#toast > span {
+  white-space: nowrap;
+}
 @media (max-aspect-ratio: 105/100) {
   #game {
     --f: clamp(12px, 3.18vw, 22px);
@@ -1204,7 +1207,7 @@ blockquote {
   .ordergrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid.two:not(:has(.plot)) {
+  .grid.two {
     grid-template-columns: 1fr;
   }
   .worker {

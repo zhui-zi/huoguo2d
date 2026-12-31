@@ -2,7 +2,8 @@ import quests from './quests.json' with { type: 'json' }
 import Q from './chronicle.json' with { type: 'json' }
 import { D } from './condiments.ts'
 import { B, city, required } from './chain.ts'
-import { foods, W, X, items } from './data.ts'
+import { foods, W } from './data.ts'
+import { crops, gardenAt } from './garden.ts'
 import type { State, Table } from './game.ts'
 
 export { Q, quests }
@@ -31,7 +32,7 @@ export function taskLabel(i: number, t: Task) {
   const v = t.goal
   const dip = D.ingredients[v]?.name ?? ''
   const prop = W.decor[v]?.name
-  const crop = [X.radish, X.bean, items[12].name][v]
+  const crop = crops[v]?.name
   const name = dish ?? (t.kind === 'crop' ? crop : t.kind === 'prop' ? prop : dip)
   return Q.targets[t.kind as keyof typeof Q.targets]
     .replace('{guest}', W.guests[B.cities[i].guest].name)
@@ -45,7 +46,7 @@ export function chapterAt(s: State, i: number) {
     if (t.kind === 'delivery') return 18
     if (t.kind === 'prop') return W.decor[t.goal].unlock
     if (t.kind === 'dip' || t.kind === 'platter') return D.ingredients[t.goal].unlock
-    if (t.kind === 'crop') return 6
+    if (t.kind === 'crop') return gardenAt
     return 0
   })
   return Math.max(...unlocks, [1, 6, 8, 12, 15, 18, 24, 30][stage] ?? 0)

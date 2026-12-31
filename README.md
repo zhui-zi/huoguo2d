@@ -4,6 +4,10 @@
 
 A Chinese-language restaurant simulation built with TypeScript and PixiJS. Start with two tables, prepare multi-course orders, mix sauces, train four employees and open branches in 36 cities. Each city has a local guest, an eight-chapter story and a signature dish. The catalog contains 2,048 recipes in 64 groups and 48 discoverable sets.
 
+Recipe research opens after three tables. Each trial spends coins, scrolls, its main ingredient and inspiration earned through service, harvests and deliveries. Check the batch preview before researching up to ten dishes in filter order. Trials use on-hand stock.
+
+The garden opens after six tables. Drag seeds over empty beds or swipe across beds to repeat the first action. Water each bed once to shorten growth by 15 seconds. Crops continue growing while the restaurant is paused or offline.
+
 ![Restaurant service](docs/restaurant.webp)
 
 <p>
@@ -36,6 +40,8 @@ Playwright builds and starts a local preview on port 5282. Set `GAME_URL` to tes
 ## Saves
 
 Local progress uses `cat-alley:restaurant` in browser storage. Export a JSON file from the save tab before moving browsers or clearing local data. The client validates imports and migrates earlier schemas. Clearing a save removes local progress, backup and recovery data and disconnects the current cloud session.
+
+Inspiration equals lifetime earnings minus `insightSpent`. Older saves start with zero spent and retain all learned recipes.
 
 Optional Nutstore sync uses the game settings panel and a [third-party app password](https://help.jianguoyun.com/?p=2064). Connect to read the remote summary, then confirm an upload or download. Automatic uploads are opt-in and check for local changes every two minutes during play. Upload before switching devices. Reconnect after a reload. Cloud changes pause automatic uploads until the player checks the remote state again. The cloud file is `Huoguo2D/save.json`.
 

@@ -6,6 +6,8 @@ import { B, C, S, initialChain, newLocation } from './chain.ts'
 import { z } from 'zod'
 import { W, foods, items } from './data.ts'
 import { initial, type State } from './game.ts'
+import { crops } from './garden.ts'
+import { insight } from './research.ts'
 export const saveKey = 'cat-alley:restaurant'
 const count = z.int().nonnegative().max(1e12)
 const index = (max: number) => z.int().min(-1).lt(max)
@@ -119,6 +121,7 @@ const schema = z.object({
   choices: z.array(index(2)).max(W.guests.length * 2),
   tasks: count,
   harvests: count,
+  insightSpent: count.default(0),
   menu: z.array(menuId).min(4).max(foods.length),
   featured: z.array(index(foods.length)).length(4),
   sold: z.array(count).max(foods.length),
@@ -133,7 +136,7 @@ const schema = z.object({
   slots: z.array(index(items.length)).max(items.length + 20),
   owned: z.array(count.lt(W.decor.length)).max(W.decor.length),
   props: storeProps,
-  plots: z.array(z.object({ crop: index(3), until: time, watered: flag })).length(4),
+  plots: z.array(z.object({ crop: index(crops.length), until: time, watered: flag })).length(4),
   catUntil: time,
   petUntil: time,
   autoBuy: flag,
@@ -151,6 +154,7 @@ export function decode(raw: string): State {
       ? { ...data, ...initialChain(), locations: [], localServed: data.totals?.served }
       : data
   const s = schema.parse(legacy ? { ...migrated, version: 3 } : data)
+  if (insight(s) < 0) throw Error()
   const stores = [s, ...s.remote]
   const ids = [s.here, ...s.remote.map((v) => v.id)]
   // The launch release assigned twelve cities cyclically.
