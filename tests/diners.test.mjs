@@ -36,6 +36,28 @@ test('Ordinary arrivals prefer unoccupied faces and keep the local story slot', 
   assert.notEqual(arrival(s, [0, 1, 2], 0, 1), 2)
 })
 
+test('A new restaurant avoids consecutive checkouts by the same guest between local story visits', () => {
+  const g = new Game(),
+    s = g.s
+  s.started = true
+  const looks = new Set()
+  for (let turn = 0; turn < 60; turn++) {
+    if (turn) {
+      g.tick(16)
+      assert.ok(g.welcome())
+    }
+    const t = s.tables[0]
+    assert.notEqual(t.guest, s.review?.guest)
+    if (turn % 5 === 4) assert.equal(t.guest, city(0, s).guest)
+    if (turn < 12) looks.add(t.guest + '-' + t.outfit)
+    fillOrder(s, t)
+    t.phase = 5
+    g.checkout(0)
+    g.act(0)
+  }
+  assert.equal(looks.size, 12)
+})
+
 test('Outfits rotate through visits and follow the guest through checkout and cleanup', () => {
   const g = new Game(),
     s = g.s

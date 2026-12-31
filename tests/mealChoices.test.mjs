@@ -61,6 +61,9 @@ test('Recent dishes move down even with a single taste filter, and less sold dis
     const { choices } = mealChoices(s, pool, 0, 3, 0)
     assert.deepEqual(new Set(choices.slice(-24)), new Set(served))
   }
+  // If the whole category was served recently, show the oldest dishes first.
+  s.recentOrders = [[0], [32], [0]]
+  assert.deepEqual(ids(mealChoices(s, [foods[0], foods[32]], 1, 7, 0).choices), [32, 0])
   s.recentOrders = []
   const group = mains.filter((f) => f.group === mains[0].group)
   for (const f of group.slice(0, 16)) s.sold[f.id] = 200

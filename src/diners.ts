@@ -7,7 +7,7 @@ export const wardrobeTile = (guest: number, outfit = 0) =>
 
 const dining = (t: Table) => t.phase > 0 && t.phase < 6
 
-// Keep every fifth arrival local. Prefer an unseen face on ordinary turns.
+// Reserve every fifth arrival for the local guest. Favor new faces between story visits.
 export function arrival(s: State, pool: number[], local: number, turn: number) {
   if (turn % 5 === 4) return local
   const start = (turn - Math.floor(turn / 5)) % pool.length
@@ -17,9 +17,10 @@ export function arrival(s: State, pool: number[], local: number, turn: number) {
   for (let i = 0; i < pool.length; i++) {
     const id = pool[(start + i) % pool.length]
     const score =
-      4 * present.filter((g) => g === id).length +
-      2 * Number(s.queue.at(-1) === id) +
-      Number(turn % 5 === 3 && id === local)
+      8 * present.filter((g) => g === id).length +
+      4 * Number(s.queue.at(-1) === id || s.review?.guest === id) +
+      2 * Number(id === local) +
+      Number(s.patrons[id] > 0)
     if (score < lowest) {
       best = id
       lowest = score

@@ -28,7 +28,9 @@ export function mealChoices(
   batch: number,
   required = -1,
 ) {
-  const recent = new Set(s.recentOrders.flat())
+  const recent = new Map<number, number>()
+  for (let i = s.recentOrders.length - 1; i >= 0; i--)
+    for (const id of s.recentOrders[i]) recent.set(id, recentTableLimit - i)
   const local = localTaste(s)
   const pinned = options.filter((f) => f.id === required || s.featured[f.type] === f.id)
   pinned.sort((a, b) => Number(b.id === required) - Number(a.id === required))
@@ -39,10 +41,10 @@ export function mealChoices(
     .map((f) => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
       const score = seed / 4294967296 + 0.65 / (1 + s.sold[f.id]) + Number(f.taste === local) * 0.08
-      return { f, score, recent: recent.has(f.id) }
+      return { f, score, recent: recent.get(f.id) ?? 0 }
     })
     .filter(({ f }) => !pinned.includes(f))
-  ranked.sort((a, b) => Number(a.recent) - Number(b.recent) || b.score - a.score)
+  ranked.sort((a, b) => a.recent - b.recent || b.score - a.score)
 
   // Spread similar recipes over successive rows, keeping recently served dishes behind fresh options.
   const seen = new Map<number, number>()
@@ -51,7 +53,7 @@ export function mealChoices(
     seen.set(f.group, index + 1)
     return { f, index, recent }
   })
-  spread.sort((a, b) => Number(a.recent) - Number(b.recent) || a.index - b.index)
+  spread.sort((a, b) => a.recent - b.recent || a.index - b.index)
   const liked: Food[] = [],
     other: Food[] = [],
     previous: Food[] = []

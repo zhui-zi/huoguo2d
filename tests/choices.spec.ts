@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { foods } from '../src/data.ts'
+import { Game } from '../src/game.ts'
 import { mealPageSize } from '../src/mealChoices.ts'
 import { open, state, control, tap } from './seeded.ts'
 
@@ -19,6 +20,28 @@ async function fullMenu(page: Page) {
     s.queue = [1]
   })
 }
+
+test('The next table after a local visit sees a different diner and the older of two broths first', async ({
+  page,
+}) => {
+  await open(page, (s) => {
+    s.totals.served = s.localServed = 4
+    s.recentOrders = [[32, 128, 256]]
+    const game = new Game(s)
+    s.tables[0].order = [0, 160, 320]
+    s.tables[0].phase = 5
+    game.checkout(0)
+    game.act(0)
+    s.spawn = 0
+    s.next = 5
+  })
+  await tap(page, 'seat')
+  const saved = await state(page)
+  expect(saved.tables[0].guest).not.toBe(saved.review!.guest)
+  await tap(page, 'table:0')
+  expect(await shown(page)).toEqual([32, 0])
+  await expect(page.locator('.rotateDishes')).toHaveCount(0)
+})
 
 test('Rotating a full menu is free, retains the tray and stays local to one table and course', async ({
   page,
