@@ -36,6 +36,17 @@ test('Every unlocked category rotates without losing a recipe or rerolling on se
   }
 })
 
+test('Scarce matches remain at the front and change order on refresh', () => {
+  const { s } = new Game()
+  const few = mains.filter((f) => f.taste === 0).slice(0, 3)
+  const pool = mains.filter((f) => f.taste !== 0).concat(few)
+  const first = page(mealChoices(s, pool, 0, 10, 0))
+  const next = page(mealChoices(s, pool, 0, 10, 1))
+  for (const batch of [first, next]) assert.deepEqual(new Set(batch.slice(0, 3)), new Set(few))
+  assert.notEqual(first[0], next[0])
+  assert.ok(next.slice(3).every((f) => !first.includes(f)))
+})
+
 test('Required and featured dishes stay first when present, even on small filtered menus', () => {
   const { s } = new Game()
   const goal = mains.at(-1),

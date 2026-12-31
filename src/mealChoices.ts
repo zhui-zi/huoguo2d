@@ -61,15 +61,17 @@ export function mealChoices(
   for (const { f } of spread) (f.taste === taste ? liked : other).push(f)
   const slots = mealPageSize - pinned.length
   const canRotate = liked.length > 1 || other.length > 1
+  // Rotate within a short list even when it all fits on the first page.
+  const turn = (items: Food[], take = items.length) =>
+    rotate(items, batch * (take === items.length ? Math.floor(take / 2) : take))
   if (liked.length + other.length <= slots) {
-    const turn = (items: Food[]) => rotate(items, batch * Math.floor(items.length / 2))
     return { choices: pinned.concat(mix(turn(liked), turn(other))), canRotate }
   }
   // Save enough matches for the next refresh when a flavor is scarce.
   const quota = Math.min(Math.ceil((2 * slots) / 3), Math.max(lead, Math.floor(liked.length / 2)))
   const take = Math.max(slots - other.length, Math.min(liked.length, quota))
-  const a = rotate(liked, batch * take),
-    b = rotate(other, batch * (slots - take))
+  const a = turn(liked, take),
+    b = turn(other, slots - take)
   const first = mix(a.slice(0, take), b.slice(0, slots - take))
   const rest = mix(a.slice(take), b.slice(slots - take))
   if (!batch && recent.size) rest.sort((a, b) => (recent.get(a.id) ?? 0) - (recent.get(b.id) ?? 0))
