@@ -1,5 +1,5 @@
 import { nextStory, Q } from './quests.ts'
-import { gardenAt } from './garden.ts'
+import { gardenAt, readyTrap } from './garden.ts'
 import { D, opensAt, restock } from './condiments.ts'
 import service from './service.json' with { type: 'json' }
 import { B, city, growth } from './chain.ts'
@@ -27,6 +27,11 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  Sun,
+  CloudRain,
+  Wind,
+  Leaf,
+  Fish,
 } from 'lucide'
 import { art, W, missions, X, L, foods, clamp } from './data.ts'
 import { level, pending, progress, target, hireAt, expandAt, type Game } from './game.ts'
@@ -57,6 +62,11 @@ const symbols = {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  Sun,
+  CloudRain,
+  Wind,
+  Leaf,
+  Fish,
 }
 const marks: Partial<Record<keyof typeof symbols, string>> = {}
 export function svg(k: keyof typeof symbols) {
@@ -121,7 +131,7 @@ export function drawHud(game: Game, scene: Scene, paused: boolean) {
         s.localServed >= expandAt(s),
         unread > 0,
         false,
-        s.plots.some((v) => v.crop !== -1 && v.until <= Date.now()),
+        readyTrap(s, Date.now()) || s.plots.some((v) => v.crop !== -1 && v.until <= Date.now()),
         false,
       ][i]
       return btn(

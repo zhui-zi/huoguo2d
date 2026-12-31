@@ -16,8 +16,21 @@ import {
 import { appetite, dining, fillOrder, isReady, toggleFood } from './orders.ts'
 import { arranged, dress, O } from './furnish.ts'
 import { H, inZone } from './heat.ts'
-import { crops, gardenAt, waterBonus } from './garden.ts'
-import { insightRates, researchPlan } from './research.ts'
+import {
+  bait,
+  bonus,
+  crops,
+  emptyPlot,
+  freshOrchard,
+  gardenAt,
+  readyTrap,
+  skill,
+  sow,
+  waterBonus,
+} from './garden.ts'
+import orchardText from './orchard.json' with { type: 'json' }
+import { insightRates, shortage, trial, type RecipeNote } from './research.ts'
+import { Kitchen } from './kitchen.ts'
 import researchText from './research.json' with { type: 'json' }
 import {
   D,
@@ -32,6 +45,7 @@ import {
 } from './condiments.ts'
 import {
   initialChain,
+  canStudy,
   openingGift,
   city,
   stars,
@@ -132,7 +146,9 @@ export function initial() {
     choices: Array(W.guests.length * 2).fill(-1) as number[],
     tasks: 0,
     harvests: 0,
+    orchard: freshOrchard(),
     insightSpent: 0,
+    notebook: [] as RecipeNote[],
     menu: [...initialRecipes],
     featured: [-1, -1, -1, -1],
     sold: zeros(foods.length),
@@ -145,7 +161,7 @@ export function initial() {
     slots: Array.from({ length: 18 }, (_, i) => (i < items.length ? i : -1)),
     owned: [0],
     props: [] as Prop[],
-    plots: zeros(4).map(() => ({ crop: -1, until: 0, watered: false })),
+    plots: zeros(4).map(emptyPlot),
     catUntil: 0,
     petUntil: 0,
     autoBuy: true,
@@ -564,15 +580,24 @@ export class Game {
       this.emit('wake', j)
     }
   }
-  research(ids: number[]) {
+  research(pot: Kitchen) {
     const s = this.s
-    const plan = researchPlan(s, ids)
-    if (!plan.ids.length) return this.fail(plan.missing ? plan.missing + L.notEnough : researchText.cancelled)
-    s.coins -= plan.cost.coins
-    s.insightSpent += plan.cost.insight
-    plan.cost.stock.forEach((n, id) => (s.bag[id] -= n))
-    s.menu.push(...plan.ids)
-    this.emit('learn', plan.ids[0], plan.ids.length)
+    if (!(pot instanceof Kitchen)) return false
+    const note = pot.note()
+    if (!note || !canStudy(s, note.id) || s.menu.includes(note.id)) return this.fail(researchText.cancelled)
+    const { id, sides } = note
+    const missing = shortage(s, id, undefined, sides)
+    if (missing) return this.fail(missing + L.notEnough)
+    const cost = trial(id)
+    s.coins -= cost.coins
+    s.insightSpent += cost.insight
+    s.bag[2] -= cost.scrolls
+    s.bag[cost.ingredient] -= cost.amount
+    for (const i of sides) s.bag[i]--
+    s.notebook.push(note)
+    s.menu.push(id)
+    pot.phase = 'saved'
+    this.emit('learn', id, 1)
     return true
   }
   buy(id: number, n: number) {
@@ -748,33 +773,65 @@ export class Game {
     return true
   }
   plant(i: number, crop: number, now = Date.now()) {
-    const p = this.s.plots[i]
-    if (this.s.totals.served >= gardenAt && p.crop === -1 && crops[crop]) {
-      p.crop = crop
-      p.watered = false
-      p.until = now + crops[crop].seconds * 1000
-    }
+    const p = sow(this.s, i, crop, now)
+    if (!p) return
+    this.s.plots[i] = p
+    if (p.paired) this.emit('notice', i, undefined, crops[crop].name + ' · ' + orchardText.friend + ' +2')
   }
   water(i: number, now = Date.now()) {
     const p = this.s.plots[i]
-    if (p.crop >= 0 && !p.watered && p.until > now) {
+    if (p && p.crop >= 0 && !p.watered && !p.fed && p.until > now) {
       p.watered = true
       p.until -= waterBonus * 1000
     }
   }
+  fertilize(i: number, now = Date.now()) {
+    const { orchard, plots } = this.s,
+      p = plots[i]
+    if (!p || p.crop < 0 || p.watered || p.fed || p.until <= now || !orchard.compost) return false
+    p.fed = true
+    orchard.compost--
+    return true
+  }
+  setTrap(id: number, now = Date.now()) {
+    const s = this.s,
+      b = bait[id]
+    if (s.totals.served < gardenAt || !b || s.orchard.trap || s.bag[b.item] < b.cost) return false
+    s.bag[b.item] -= b.cost
+    s.orchard.trap = { bait: id, until: now + b.seconds * 1000 }
+    this.emit('notice', undefined, undefined, orchardText.put)
+    return true
+  }
+  collectTrap(now = Date.now()) {
+    const s = this.s,
+      trap = s.orchard.trap
+    if (!trap || !readyTrap(s, now)) return false
+    this.give(6, bait[trap.bait].amount)
+    s.orchard.trap = null
+    return true
+  }
   harvest(i: number, now = Date.now()) {
     const s = this.s,
       p = s.plots[i]
-    if (p.crop < 0 || p.until > now) return
+    if (!p || p.crop < 0 || p.until > now) return
     const crop = crops[p.crop]
-    this.give(crop.item, crop.amount)
+    this.give(crop.item, crop.amount + bonus(p))
     this.give(6 + this.roll(8), 4)
     this.advance({ kind: 'crop', id: p.crop })
     s.harvests++
+    const count = ++s.orchard.picked[p.crop]
+    if (s.harvests % 2 === 0) s.orchard.compost = Math.min(6, s.orchard.compost + 1)
+    if (skill(count) > skill(count - 1))
+      this.emit(
+        'notice',
+        i,
+        undefined,
+        orchardText.upToast.replace('{name}', crop.name).replace('{n}', String(skill(count))),
+      )
+    const seed = crops.find((v) => v.unlock === s.harvests)
+    if (seed) this.emit('notice', i, undefined, orchardText.unlockToast.replace('{name}', seed.name))
     this.emit('insight', undefined, insightRates.harvest)
-    p.crop = -1
-    p.watered = false
-    p.until = 0
+    s.plots[i] = { ...emptyPlot(), last: p.crop }
   }
   pet(now = Date.now()) {
     const s = this.s

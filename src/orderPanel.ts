@@ -117,20 +117,17 @@ export function orderPanel(ui: Panels) {
   ).join('')
   const missing = !hasSoup ? btn('course:0', L.soups, 'trayEmpty') : ''
   const label = ready ? L.startCook : !hasSoup ? A.start : A.more.replace('{n}', String(t.wanted - chosen))
-  const bill = `<div class="bill"><div class="trayLine">${missing + tray + empty}${t.order.length ? btn('clearOrder', svg('RotateCcw'), 'clearTray', false, A.again) : ''}</div><div class="billLine"><div>${L.sales} ${coin(t.order.length ? total(s, t) : 0)}${cost ? ' · ' + L.autoBuy + coin(cost) : ''}${match ? '<small>' + match.name + ' +18</small>' : ''}</div>${btn('start:' + idx, (ready ? svg('Flame') : '') + label, 'primary', !ready || (cost > 0 && (!s.autoBuy || s.coins < cost)))}</div></div>`
-  const info = `<div class="ingredients">${list.map((n, i) => (n && t.order.length ? item(i) + ' ×' + n : '')).join(' ')}${cost ? btn('bag:1', L.market) : ''}</div>`
   const quest = guidedOrder(s, t)
-  const dip = dipRow(s, t, idx, cost),
-    prioritizeDip = quest && quest.dip >= 0
+  const dip = dipRow(s, t, idx, cost, quest && !quest.friend ? quest.dip : -1)
+  const bill = `<div class="bill"><div class="trayLine">${missing + tray + empty}${t.order.length ? btn('clearOrder', svg('RotateCcw'), 'clearTray', false, A.again) : ''}</div><div class="billLine"><div>${L.sales} ${coin(t.order.length ? total(s, t) : 0)}${cost ? ' · ' + L.autoBuy + coin(cost) : ''}${match ? '<small>' + match.name + ' +18</small>' : ''}</div>${dip}${btn('start:' + idx, (ready ? svg('Flame') : '') + label, 'primary', !ready || (cost > 0 && (!s.autoBuy || s.coins < cost)))}</div></div>`
+  const info = `<div class="ingredients">${list.map((n, i) => (n && t.order.length ? item(i) + ' ×' + n : '')).join(' ')}${cost ? btn('bag:1', L.market) : ''}</div>`
   const content =
     intro +
     (quest ? btn('chapter:' + quest.i, svg('BookOpen') + quest.label, 'questHint block') : '') +
-    (prioritizeDip ? dip : '') +
     '<div class="tabs courseTabs">' +
     tabs +
     '</div>' +
     selection(ui, ui.tab, taste, false) +
-    (prioritizeDip ? '' : dip) +
     info
   return ui
     .frame(idx + 1 + X.table + ' · ' + L.cook, content, 'wide order')

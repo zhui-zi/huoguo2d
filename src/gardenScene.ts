@@ -1,12 +1,15 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js'
 import { art, clamp } from './data.ts'
 import type { State } from './game.ts'
-import { growth } from './garden.ts'
+import { crops, growth, weather } from './garden.ts'
 import { bedPoint, type Bed, type GardenLayout } from './gardenLayout.ts'
 
-type Action = 'plant' | 'water' | 'harvest'
+type Action = 'plant' | 'water' | 'harvest' | 'fertilize'
 type Effect = { action: Action; bed: number; crop: number; start: number; bag?: DOMRect }
-const roots = [0.86, 0.87, 0.98, 0.91, 0.96, 0.95, 0.82, 0.9, 0.91]
+const roots = [
+  0.86, 0.87, 0.98, 0.91, 0.96, 0.95, 0.82, 0.9, 0.91, 0.93, 0.94, 0.95, 0.89, 0.96, 0.96, 0.93, 0.91, 0.93,
+  0.9, 0.9, 0.89, 0.9, 0.94, 0.94, 0.95, 0.94, 0.96,
+]
 
 function tiles(sheet: Texture, n: number) {
   const size = sheet.width / n
@@ -64,13 +67,21 @@ export class GardenScene {
   prepare(key: GardenLayout['key']) {
     if (!this.loading.has(key)) {
       const load = (name: string) => Assets.load<Texture>(art('garden/' + name))
-      const job = Promise.all([load(key), load('crops'), load('tools')])
-        .then(([background, crops, tools]) => {
-          for (const sheet of [crops, tools, background]) sheet.source.autoGenerateMipmaps = true
+      const job = Promise.all([
+        load(key),
+        load('crops'),
+        load('tools'),
+        load('field'),
+        load('orchard'),
+        load('basket'),
+      ])
+        .then(([background, crops, tools, field, orchard, basket]) => {
+          for (const sheet of [crops, tools, background, field, orchard, basket])
+            sheet.source.autoGenerateMipmaps = true
           this.backgrounds.set(key, background)
           if (!this.crops.length) {
-            this.crops = tiles(crops, 3)
-            this.props = tiles(tools, 2)
+            this.crops = [crops, field, orchard].flatMap((sheet) => tiles(sheet, 3))
+            this.props = [...tiles(tools, 2), ...tiles(basket, 2)]
           }
         })
         .catch((error) => {
@@ -111,10 +122,38 @@ export class GardenScene {
       const time = effect ? this.clock - effect.start : 1
       if (p.crop >= 0) {
         if (p.watered) this.moisture(bed, effect?.action === 'water' ? time : 1)
+        if (p.fed) {
+          for (let n = 0; n < 24; n++) {
+            const { x, y } = bedPoint(bed, 0.08 + ((n * 0.618) % 0.84), 0.12 + 0.23 * (n % 4))
+            const r = (bed.right - bed.left) * 0.009
+            this.soil
+              .ellipse(x, y, r, r * 0.65)
+              .fill(0x663517)
+              .circle(x, y - r * 0.34, r * 0.6)
+              .fill(0xffc96e)
+          }
+        }
         this.grow(bed, p.crop, growth(p, now), i, effect?.action === 'plant' ? time : 1)
+        if (p.paired)
+          for (const j of [i ^ 1, i ^ 2]) {
+            const partner = s.plots[j]
+            if (j < i || !partner.paired || !crops[p.crop].friends.includes(partner.crop)) continue
+            const row = j === i + 1
+            const a = bedPoint(bed, row ? 0.87 : 0.5, row ? 0.48 : 0.8)
+            const b = bedPoint(layout.beds[j], row ? 0.13 : 0.5, row ? 0.48 : 0.12)
+            for (let k = 0; k < 8; k++) {
+              const u = (this.clock * 0.45 + k / 8) % 1
+              this.star(
+                a.x + (b.x - a.x) * u,
+                a.y + (b.y - a.y) * u - Math.sin(u * Math.PI) * 10,
+                Math.sin(u * Math.PI) * (bed.right - bed.left) * 0.023,
+              )
+            }
+          }
       }
     }
     this.ambient(layout, !s.catUntil || s.catUntil <= now ? cat : undefined)
+    this.sky(weather(s.day), layout, !!s.orchard.trap)
     for (const e of this.effects) this.animate(layout.beds[e.bed], e, this.clock - e.start)
     this.plants.finish()
     this.tools.finish()
@@ -228,7 +267,7 @@ export class GardenScene {
     const hand = bedPoint(bed, 0.33 + t * 0.64, 0.18)
     const alpha = Math.min(1, t * 9, (1 - t) * 5)
     this.tools.put(
-      this.props[water ? 0 : 1],
+      this.props[water ? 0 : e.action === 'fertilize' ? 6 : 1],
       hand.x,
       hand.y - size * 0.52,
       size,
@@ -245,11 +284,56 @@ export class GardenScene {
       const r = size * (water ? 0.021 : 0.031)
       this.air
         .ellipse(x, y, r, r * 1.46)
-        .fill(water ? 0x74deff : 0xf3b43e)
+        .fill(water ? 0x74deff : e.action === 'fertilize' ? 0x78421f : 0xf3b43e)
         .circle(x - r * 0.23, y - r * 0.4, r * 0.48)
         .fill(0xfffee6)
       if (u > 0.88)
         this.air.ellipse(target.x, target.y, r * 3, r).stroke({ color: 0xfff4cf, width: 1, alpha: 0.7 })
+    }
+  }
+
+  private sky(day: number, layout: GardenLayout, trap: boolean) {
+    const { x, y, width, height, river } = layout
+    const unit = Math.min(width, height) / 850
+    const t = this.clock
+    if (trap)
+      for (let i = 0; i < 3; i++) {
+        const u = (t * 0.47 + i / 3) % 1
+        this.air
+          .ellipse(river.x, river.y, unit * 110 * u, unit * 21 * u)
+          .stroke({ color: 0xfff9d8, width: 2 * unit, alpha: 1 - u })
+      }
+    if (day === 1) {
+      this.air.rect(x, y, width, height).fill({ color: 0x254064, alpha: 0.16 })
+      for (let i = 0; i < 80; i++) {
+        const u = (t * 0.9 + i * 0.618) % 1
+        const a = x + width * ((i * 0.3247 + 1 - u * 0.06) % 1),
+          b = y + u * height
+        this.air
+          .moveTo(a, b)
+          .lineTo(a - 1.6 * unit, b + 18 * unit)
+          .stroke({ width: 1.45 * unit, color: 0xd8f6ff, alpha: 0.56 })
+      }
+    } else if (day === 2) {
+      for (let i = 0; i < 22; i++) {
+        const u = (t * (0.09 + (i % 3) * 0.024) + i * 0.4356) % 1
+        const a = x + width * u,
+          b = y + height * ((i * 0.7123 + 0.11 * u + 0.04 * Math.sin(i + u * 17)) % 1)
+        this.air
+          .ellipse(a, b, unit * (3 + Math.abs(Math.sin(t + i)) * 5), 3.5 * unit)
+          .fill({ color: i % 2 ? 0xfac9ac : 0xffebbb, alpha: 0.85 })
+      }
+    } else {
+      for (let i = 0; i < 18; i++) {
+        const u = (i * 0.618 + t * 0.053) % 1
+        this.air
+          .circle(
+            x + width * ((i * 0.724 + Math.sin(t + i) * 0.02 + 1) % 1),
+            y + height * (1 - u),
+            unit * 2.65,
+          )
+          .fill({ color: 0xfff3a7, alpha: Math.sin(u * Math.PI) * 0.8 })
+      }
     }
   }
 

@@ -4,9 +4,13 @@
 
 A Chinese-language restaurant simulation built with TypeScript and PixiJS. Start with two tables, prepare multi-course orders, mix sauces, train four employees and open branches in 36 cities. Each city has a local guest, an eight-chapter story and a signature dish. The catalog contains 2,048 recipes in 64 groups and 48 discoverable sets.
 
-Recipe research opens after three tables. Each trial spends coins, scrolls, its main ingredient and inspiration earned through service, harvests and deliveries. Check the batch preview before researching up to ten dishes in filter order. Trials use on-hand stock.
+Recipe research opens after three tables. Choose a recipe, queue up to ten trials in filter order, or discover dishes by mixing ingredients in the test kitchen. Tap or drag in the main ingredient, then match the target strength with one or two distinct sides. Start heating and taste in a gold band. Pause the heat to inspect it, resume an early tasting or retry an overheated pot.
 
-The garden opens after six tables. Drag seeds over empty beds or swipe across beds to repeat the first action. Water each bed once to shorten growth by 15 seconds. Crops continue growing while the restaurant is paused or offline.
+Each confirmed tasting spends the listed coins, scrolls, inspiration and main ingredient, plus one unit of each selected side. The queue previews fixed costs. Unfinished trials are free. Saved recipes retain the chosen mixture and heat in their notes.
+
+The garden opens after six tables. Drag seeds across empty beds or swipe to repeat an action. Water to save 15 seconds or apply compost to gain four units. Rotation, compatible neighbors and favorable weather each add two units. The seed book lists nine crops, companion pairs and harvest milestones. Set a river trap with vegetables or noodles to catch fish. Crops and traps use real time, including while paused or offline.
+
+After eight tables the order footer shows the optional dipping bowl, its bonus and any shortage next to the cook button.
 
 ![Restaurant service](docs/restaurant.webp)
 
@@ -41,7 +45,7 @@ Playwright builds and starts a local preview on port 5282. Set `GAME_URL` to tes
 
 Local progress uses `cat-alley:restaurant` in browser storage. Export a JSON file from the save tab before moving browsers or clearing local data. The client validates imports and migrates earlier schemas. Clearing a save removes local progress, backup and recovery data and disconnects the current cloud session.
 
-Inspiration equals lifetime earnings minus `insightSpent`. Older saves start with zero spent and retain all learned recipes.
+Inspiration equals lifetime earnings minus `insightSpent`. Older saves retain recipes, harvest totals and crop deadlines. Missing recipe notes and per-crop mastery counters start empty. Lifetime harvests unlock seeds.
 
 Optional Nutstore sync uses the game settings panel and a [third-party app password](https://help.jianguoyun.com/?p=2064). Connect to read the remote summary, then confirm an upload or download. Automatic uploads are opt-in and check for local changes every two minutes during play. Upload before switching devices. Reconnect after a reload. Cloud changes pause automatic uploads until the player checks the remote state again. The cloud file is `Huoguo2D/save.json`.
 

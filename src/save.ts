@@ -6,8 +6,8 @@ import { B, C, S, initialChain, newLocation } from './chain.ts'
 import { z } from 'zod'
 import { W, foods, items } from './data.ts'
 import { initial, type State } from './game.ts'
-import { crops } from './garden.ts'
-import { insight } from './research.ts'
+import { bait, crops, freshOrchard, skill } from './garden.ts'
+import { insight, validNote } from './research.ts'
 export const saveKey = 'cat-alley:restaurant'
 const count = z.int().nonnegative().max(1e12)
 const index = (max: number) => z.int().min(-1).lt(max)
@@ -121,7 +121,20 @@ const schema = z.object({
   choices: z.array(index(2)).max(W.guests.length * 2),
   tasks: count,
   harvests: count,
+  orchard: z
+    .object({
+      picked: z.array(count).length(crops.length),
+      compost: count.max(6),
+      trap: z.object({ bait: count.lt(bait.length), until: time }).nullable(),
+    })
+    .default(freshOrchard),
   insightSpent: count.default(0),
+  notebook: z
+    .array(
+      z.object({ id: menuId, sides: z.array(count.lt(items.length)).min(1).max(2), heat: count.max(100) }),
+    )
+    .max(foods.length)
+    .default([]),
   menu: z.array(menuId).min(4).max(foods.length),
   featured: z.array(index(foods.length)).length(4),
   sold: z.array(count).max(foods.length),
@@ -136,7 +149,20 @@ const schema = z.object({
   slots: z.array(index(items.length)).max(items.length + 20),
   owned: z.array(count.lt(W.decor.length)).max(W.decor.length),
   props: storeProps,
-  plots: z.array(z.object({ crop: index(crops.length), until: time, watered: flag })).length(4),
+  plots: z
+    .array(
+      z.object({
+        crop: index(crops.length),
+        until: time,
+        watered: flag,
+        last: count.lt(crops.length).optional(),
+        paired: flag.optional(),
+        fed: flag.optional(),
+        favored: flag.optional(),
+        skill: count.max(3).optional(),
+      }),
+    )
+    .length(4),
   catUntil: time,
   petUntil: time,
   autoBuy: flag,
@@ -155,6 +181,20 @@ export function decode(raw: string): State {
       : data
   const s = schema.parse(legacy ? { ...migrated, version: 3 } : data)
   if (insight(s) < 0) throw Error()
+  const known = new Set(s.menu)
+  if (!unique(s.notebook.map((n) => n.id)) || s.notebook.some((n) => !known.has(n.id) || !validNote(n)))
+    throw Error()
+  if (s.orchard.picked.reduce((sum, n) => sum + n, 0) > s.harvests) throw Error()
+  for (const p of s.plots) {
+    if (p.crop < 0) {
+      if (p.fed || p.paired || p.favored || p.skill) throw Error()
+    } else if (
+      (p.watered && p.fed) ||
+      (p.skill ?? 0) > skill(s.orchard.picked[p.crop]) ||
+      crops[p.crop].unlock > s.harvests
+    )
+      throw Error()
+  }
   const stores = [s, ...s.remote]
   const ids = [s.here, ...s.remote.map((v) => v.id)]
   // The launch release assigned twelve cities cyclically.

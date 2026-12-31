@@ -1,3 +1,6 @@
+import { tasting } from './cook.mjs'
+import { Kitchen, discover } from '../src/kitchen.ts'
+import { pantry, bodyTarget, finishStage, richness, validNote, sideChoices, zones } from '../src/research.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game, researchCost } from '../src/game.ts'
@@ -62,11 +65,11 @@ test('A new shop can research after three ordinary checkouts and keeps every fre
       s.menu.filter((id) => foods[id].starter).sort((a, b) => a - b),
       starters.filter((id) => required(id) <= i),
     )
-    if (i < 3) assert.equal(g.research([1]), false)
+    if (i < 3) assert.equal(g.research(tasting(g, 1)), false)
     if (i === 3) {
       assert.equal(insight(s), 6)
       const { coins, bag } = structuredClone(s)
-      assert.ok(g.research([1]))
+      assert.ok(g.research(tasting(g, 1)))
       assert.equal(insight(s), 4)
       assert.equal(s.coins, coins - 48)
       assert.equal(s.bag[2], bag[2] - 1)
@@ -134,15 +137,15 @@ test('Failed trials leave the wallet, stock and learned recipes untouched, inclu
     setup(s)
     const before = structuredClone(s)
     assert.ok(shortage(s, id))
-    assert.equal(g.research([id, id]), false)
+    assert.equal(g.research(tasting(g, id)), false)
     assert.deepEqual(s, before)
   }
   const g = shop(179)
-  assert.equal(g.research([id]), false)
+  assert.equal(g.research(tasting(g, id)), false)
   g.s.totals.served = 180
-  assert.equal(g.research([id]), true)
+  assert.equal(g.research(tasting(g, id)), true)
   const after = structuredClone(g.s)
-  assert.equal(g.research([id, 0, -1, foods.length]), false)
+  assert.equal(g.research(tasting(g, id)), false)
   assert.deepEqual(g.s, after)
 })
 
@@ -168,21 +171,28 @@ test('Batch preview accounts for shared stock and skips duplicates, unaffordable
       [12, 4],
     ],
   )
-  assert.ok(g.research(options))
+  const pot = new Kitchen(plan.ids)
+  const sides = s.bag.map(() => 0)
+  for (const id of plan.ids) {
+    const mix = tasting(g, id, pot)
+    mix.sides.forEach((i) => sides[i]++)
+    assert.ok(g.research(mix))
+    pot.advance()
+  }
   assert.deepEqual(s.menu, [...before.menu, ...plan.ids])
   assert.equal(s.coins, 0)
   assert.equal(insight(s), 18)
   assert.deepEqual(
     s.bag,
-    before.bag.map((n, i) => n - plan.cost.stock[i]),
+    before.bag.map((n, i) => n - plan.cost.stock[i] - sides[i]),
   )
   s.coins = 999
   s.bag.fill(100)
   s.insightSpent = insight(s) + s.insightSpent - 2
   assert.deepEqual(researchPlan(s, options).ids, [2])
-  assert.ok(g.research(options))
+  assert.ok(g.research(tasting(g, 2)))
   assert.equal(insight(s), 0)
-  assert.equal(g.research(options), false)
+  assert.deepEqual(researchPlan(s, options).ids, [])
 })
 
 test('All researchable recipes can be completed in batches of at most ten without overcharging', () => {
@@ -194,7 +204,17 @@ test('All researchable recipes can be completed in batches of at most ten withou
   let offset = 0
   while (offset < recipes.length) {
     const group = recipes.slice(offset, offset + 10)
-    assert.ok(g.research(recipes))
+    const ids = researchPlan(s, recipes).ids
+    assert.deepEqual(ids, group)
+    const pot = new Kitchen(ids)
+    for (const id of ids) {
+      tasting(g, id, pot)
+      before.notebook.push(pot.note())
+      for (const i of pot.sides) before.bag[i]--
+      assert.ok(g.research(pot))
+      assert.equal(g.research(pot), false)
+      pot.advance()
+    }
     assert.deepEqual(s.menu.slice(starters.length + offset), group)
     offset += group.length
   }
@@ -206,7 +226,7 @@ test('All researchable recipes can be completed in batches of at most ten withou
     before.bag[c.ingredient] -= c.amount
     before.menu.push(id)
   }
-  assert.equal(g.research(recipes), false)
+  assert.deepEqual(researchPlan(s, recipes).ids, [])
   assert.deepEqual(s, before)
   assert.deepEqual(decode(JSON.stringify(s)), s)
 })
@@ -218,13 +238,15 @@ test('Old saves receive credit for prior play without retroactive costs or repea
   legacy.harvests = 5
   legacy.menu.push(1)
   delete legacy.insightSpent
+  delete legacy.notebook
+  delete legacy.orchard
   for (const version of [1, 2, 3]) {
     const loaded = decode(JSON.stringify({ ...legacy, version }))
     assert.equal(insight(loaded), 206)
     assert.equal(loaded.insightSpent, 0)
     assert.deepEqual(loaded.menu, legacy.menu)
     const g = new Game(loaded)
-    assert.ok(g.research([2]))
+    assert.ok(g.research(tasting(g, 2)))
     const restored = decode(JSON.stringify(g.s))
     assert.equal(insight(restored), 204)
     assert.equal(signature(restored), signature(g.s))
@@ -232,4 +254,118 @@ test('Old saves receive credit for prior play without retroactive costs or repea
     for (const n of [-1, 1.5, 207])
       assert.throws(() => decode(JSON.stringify({ ...restored, insightSpent: n })))
   }
+})
+
+test('Only a tasted combination can be recorded and a queue cannot unlock the next dish', () => {
+  const g = shop(30),
+    pot = new Kitchen([1, 2])
+  const before = structuredClone(g.s)
+  assert.equal(g.research([1, 2]), false)
+  assert.equal(g.research(pot), false)
+  assert.equal(pot.fire(g.s), false)
+  assert.equal(pot.toggle(2), false)
+  pot.toggle(0)
+  pot.toggle(1)
+  assert.equal(pot.fire(g.s), false)
+  pot.toggle(0)
+  pot.toggle(8)
+  assert.equal(pot.fire(g.s), false)
+  pot.adjust(true)
+  pot.toggle(8)
+  pot.toggle(10)
+  assert.equal(pot.fire(g.s), false)
+  pot.toggle(7)
+  assert.equal(pot.toggle(13), false)
+  assert.ok(pot.fire(g.s))
+  assert.equal(pot.toggle(10), false)
+  assert.equal(g.research(pot), false)
+  pot.taste()
+  assert.equal(pot.phase, 'early')
+  assert.ok(pot.fire(g.s))
+  pot.tick(10, 0)
+  assert.equal(pot.phase, 'late')
+  assert.equal(g.research(pot), false)
+  assert.ok(pot.fire(g.s))
+  pot.tick(5, 0)
+  pot.hold()
+  pot.tick(30, 0)
+  assert.equal(pot.stage, 2)
+  assert.equal(g.research(pot), false)
+  pot.taste()
+  assert.deepEqual(g.s, before)
+  g.s.bag[10] = 0
+  const short = structuredClone(g.s)
+  assert.equal(g.research(pot), false)
+  assert.deepEqual(g.s, short)
+  g.s.bag[10] = 1
+  assert.ok(g.research(pot))
+  assert.equal(g.s.bag[10], 0)
+  assert.equal(g.s.bag[7], before.bag[7] - 1)
+  assert.deepEqual(g.s.notebook[0].sides, [10, 7])
+  assert.equal(g.research(pot), false)
+  pot.advance()
+  assert.equal(pot.target, 2)
+  assert.deepEqual(pot.parts, [])
+  assert.equal(g.research(pot), false)
+  assert.deepEqual(g.s.menu, [...before.menu, 1])
+  assert.deepEqual(decode(JSON.stringify(g.s)), g.s)
+})
+
+test('Free cooking responds to the main ingredient, sides and heat, and skips known and locked dishes', () => {
+  const g = shop(3)
+  const s = g.s
+  assert.deepEqual(discover(s, [8, 1]).choices, [99, 2, 97])
+  assert.deepEqual(discover(s, [8, 0, 6]).choices, [99, 2, 1])
+  assert.equal(discover(s, [8, 6]).choices[2], 3)
+  assert.ok(discover(s, [8, 10]).choices.every((id) => id === -1))
+  const pot = new Kitchen()
+  pot.toggle(8)
+  pot.toggle(1)
+  pot.fire(s)
+  pot.tick(3, 0)
+  pot.taste()
+  assert.equal(pot.result, 2)
+  assert.ok(g.research(pot))
+  assert.deepEqual(discover(s, [8, 1]).choices, [99, -1, 97])
+  pot.advance()
+  pot.toggle(8)
+  pot.toggle(1)
+  pot.fire(s)
+  pot.tick(4.6, 0)
+  pot.taste()
+  assert.equal(pot.result, 97)
+  assert.ok(g.research(pot))
+  assert.deepEqual(discover(s, [8, 1]).choices, [99, -1, 1])
+  assert.equal(g.s.insightSpent, 4)
+})
+
+test('All recipes support multiple independent mixtures and reject malformed notebook entries', () => {
+  const g = shop(120)
+  for (const id of recipes) {
+    assert.ok(sideChoices(id).length >= 2)
+    for (const sides of sideChoices(id)) {
+      assert.equal(richness(sides), bodyTarget(id))
+      assert.ok(sides.every((i) => pantry.includes(i) && i !== trial(id).ingredient))
+      assert.ok(validNote({ id, sides, heat: zones[finishStage(id)].start }))
+    }
+  }
+  const note = tasting(g, 1).note()
+  for (const notebook of [
+    [note],
+    [{ ...note, sides: [8, 10] }],
+    [{ ...note, heat: 110 }],
+    [{ ...note, sides: [10, 10, 10] }],
+    [{ ...note, id: 0 }],
+    [note, note],
+  ]) {
+    assert.throws(() => decode(JSON.stringify({ ...g.s, notebook })))
+  }
+  g.s.menu.push(1)
+  assert.throws(() => decode(JSON.stringify({ ...g.s, notebook: [note, note] })))
+  assert.throws(() => decode(JSON.stringify({ ...g.s, notebook: [{ ...note, heat: 0 }] })))
+  g.s.bag.fill(0)
+  g.s.bag[8] = 10
+  g.s.bag[2] = 10
+  assert.ok(shortage(g.s, 2))
+  assert.deepEqual(researchPlan(g.s, [2]).ids, [])
 })

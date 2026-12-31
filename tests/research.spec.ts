@@ -3,6 +3,7 @@ import { foods, items, unitCosts } from '../src/data.ts'
 import { insight } from '../src/research.ts'
 import type { State } from '../src/game.ts'
 import { open, control, state, tap, start } from './seeded.ts'
+import { cookPot, cookQueue } from './cook.ts'
 
 async function menu(page: Page, setup?: (s: State) => void) {
   await open(page, (s) => {
@@ -20,9 +21,10 @@ async function choose(page: Page, id: number) {
   await page.locator('.foodcard[data-a="recipe:' + id + '"]').tap()
 }
 
-test('Preview lists the entire filtered batch across pages and charges exactly the totals shown', async ({
+test('Preview lists the filtered queue across pages and charges base totals plus each chosen side', async ({
   page,
 }) => {
+  test.setTimeout(140000)
   await menu(page)
   const before = await state(page)
   const preview = page.locator('.researchBatch')
@@ -47,12 +49,17 @@ test('Preview lists the entire filtered batch across pages and charges exactly t
   await expect(page.locator('.trialPanel h2')).toHaveText(foods[33].name)
   await tap(page, 'toMenu')
   await tap(page, 'learn10')
+  expect((await state(page)).menu).toEqual(before.menu)
+  await cookQueue(page, ids)
   const saved = await state(page)
   expect(saved.menu).toEqual([...before.menu, ...ids])
   expect(saved.coins).toBe(before.coins - 384)
   expect(saved.bag[2]).toBe(0)
   expect(saved.bag[8]).toBe(before.bag[8] - 12)
   expect(saved.bag[12]).toBe(before.bag[12] - 4)
+  expect(saved.notebook.map((n) => n.id)).toEqual(ids)
+  expect(saved.bag[1]).toBe(before.bag[1] - 4)
+  expect(saved.bag[6]).toBe(before.bag[6] - 4)
   expect(insight(saved)).toBe(insight(before) - 16)
   await expect(control(page, 'learn10')).toHaveCount(0)
   await page.reload()
@@ -85,6 +92,9 @@ test('Market detour preserves the recipe, shows shortages and never buys missing
   await expect(control(page, 'learn:1')).toBeEnabled()
   await expect(page.locator('.trial .lacking')).toHaveCount(0)
   await tap(page, 'learn:1')
+  await cookPot(page, 1)
+  await tap(page, 'leavePot')
+  await expect(page.locator('.recordedMix')).toContainText(items[1].name)
   const after = await state(page)
   expect(after.menu).toEqual([...before.menu, 1])
   expect(after.bag[8]).toBe(0)
@@ -125,6 +135,8 @@ test('Mushroom harvest supplies the missing ingredient and inspiration before re
   await tap(page, 'close')
   await expect(control(page, 'learn:33')).toBeEnabled()
   await tap(page, 'learn:33')
+  await cookPot(page, 33)
+  await tap(page, 'leavePot')
   const learned = await state(page)
   expect(learned.bag[12]).toBe(crop.bag[12] - 2)
   expect(learned.menu.at(-1)).toBe(33)
@@ -151,6 +163,7 @@ test('The available filter and batch skip a missing ingredient without losing th
   await page.locator('#group').selectOption('1')
   await expect(control(page, 'learn10')).toContainText('×2')
   await tap(page, 'learn10')
+  await cookQueue(page, [33, 34])
   const saved = await state(page)
   expect(saved.menu.slice(-2)).toEqual([33, 34])
   expect(saved.bag[2]).toBe(1)

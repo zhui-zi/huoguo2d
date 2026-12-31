@@ -3,6 +3,7 @@ import { B } from '../src/chain.ts'
 import { foods } from '../src/data.ts'
 import { test, expect, type Page } from '@playwright/test'
 import { Game } from '../src/game.ts'
+import { cookQueue } from './cook.ts'
 const key = 'cat-alley:restaurant'
 const action = (page: Page, id: string) => page.locator('[data-a="' + id + '"]').last()
 const tap = async (page: Page, id: string) => action(page, id).tap({ timeout: 6000 })
@@ -86,9 +87,11 @@ for (const [width, height] of [
   })
 }
 test('Study new recipes, manage service, harvest and change tables', async ({ page }) => {
+  test.setTimeout(140000)
   await open(page, 390, 844, 120)
   await tap(page, 'menu')
   await tap(page, 'learn10')
+  await cookQueue(page, [1, 2, 3, 4, 5, 6, 33, 34])
   expect((await state(page)).menu).toHaveLength(28)
   expect((await state(page)).bag[2]).toBe(0)
   await page.locator('#search').fill('牛油')

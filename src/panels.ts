@@ -13,8 +13,10 @@ import { counterPanel } from './counterPanel.ts'
 import { gardenPanel } from './gardenPanel.ts'
 import { gardenLayout } from './gardenLayout.ts'
 import { crops } from './garden.ts'
-import { earnings, researchBar, trialDetails, trialProgress } from './researchPanel.ts'
-import { researchPlan, shortage, trial } from './research.ts'
+import { earnings, recordedMix, researchBar, trialDetails, trialProgress } from './researchPanel.ts'
+import { missingSides, researchPlan, shortage, trial } from './research.ts'
+import { Kitchen } from './kitchen.ts'
+import { kitchenPanel } from './kitchenPanel.ts'
 import researchText from './research.json' with { type: 'json' }
 import { D, opensAt } from './condiments.ts'
 import service from './service.json' with { type: 'json' }
@@ -109,9 +111,17 @@ export class Panels {
   page = 0
   slot = -1
   crop = 0
+  seedPage = 0
+  fertilizing = false
+  kitchen?: Kitchen
+  kitchenHelp = false
+  kitchenAttempt = 0
+  bookmark?: { key: string; idx: number; tab: number; scroll: number }
   gardenLayout = gardenLayout(innerWidth, innerHeight)
   fromGarden = false
   supplyRecipe = -1
+  supplyItem = -1
+  supplySides: number[] = []
   storyChoice = -1
   jobOrder: number[] = []
   dipIndex = -1
@@ -127,11 +137,50 @@ export class Panels {
   get s() {
     return this.game.s
   }
+  remember() {
+    this.bookmark = {
+      key: this.key,
+      idx: this.idx,
+      tab: this.tab,
+      scroll: this.modal.querySelector('.body')?.scrollTop ?? 0,
+    }
+  }
+  goBack() {
+    const saved = this.bookmark
+    if (!saved) return this.close()
+    const { key, idx, tab, scroll } = saved
+    this.bookmark = undefined
+    this.kitchen = undefined
+    this.kitchenHelp = false
+    this.key = key
+    this.idx = idx
+    this.tab = tab
+    this.render(false)
+    this.modal.querySelector('.body')!.scrollTop = scroll
+  }
+  openKitchen(ids: number[]) {
+    this.remember()
+    this.kitchen = new Kitchen(ids)
+    this.kitchenHelp = false
+    this.open('kitchen')
+  }
   open(key: string, n = 0) {
-    if (key !== 'garden' && key !== 'bag') this.supplyRecipe = -1
-    else if (this.key === 'recipe') {
-      this.supplyRecipe = this.idx
-      const crop = crops.findIndex((c) => c.item === trial(this.idx).ingredient)
+    let visitTrap = false
+    if (key !== 'garden' && key !== 'bag') {
+      this.supplyRecipe = this.supplyItem = -1
+      this.supplySides = []
+    } else if (this.key === 'recipe' || this.key === 'kitchen') {
+      const pot = this.kitchen
+      this.supplyRecipe = pot ? (pot.tasted ? pot.result : pot.target) : this.idx
+      const c = trial(this.supplyRecipe)
+      const main = c?.ingredient ?? pot?.parts[0] ?? -1
+      this.supplySides = pot?.sides.length
+        ? pot.sides.filter((i) => !this.s.bag[i])
+        : missingSides(this.s, this.supplyRecipe)
+      const shortMain = this.s.bag[main] < (c?.amount ?? 1)
+      this.supplyItem = shortMain ? main : (this.supplySides[0] ?? main)
+      visitTrap = this.supplyItem === 6 && (shortMain || !this.s.bag[6])
+      const crop = crops.findIndex((v) => v.item === this.supplyItem)
       if (key === 'garden') this.crop = Math.max(crop, 0)
     }
     this.fromGarden = key === 'bag' && (this.key === 'garden' || (this.key === 'bag' && this.fromGarden))
@@ -143,6 +192,11 @@ export class Panels {
     this.key = key
     this.idx = n
     this.tab = 0
+    if (key === 'garden') {
+      this.seedPage = Math.floor(this.crop / 3)
+      this.fertilizing = false
+      if (visitTrap) this.tab = 3
+    }
     if (key === 'recipe') this.tab = foods[n].type
     this.slot = -1
     this.storyChoice = -1
@@ -182,7 +236,11 @@ export class Panels {
   }
   close() {
     this.key = this.painted = ''
-    this.supplyRecipe = -1
+    this.supplyRecipe = this.supplyItem = -1
+    this.supplySides = []
+    this.kitchen = undefined
+    this.kitchenHelp = false
+    this.bookmark = undefined
     this.fromGarden = false
     document.querySelector<HTMLElement>('#game')!.inert = false
     this.modal.hidden = true
@@ -209,6 +267,7 @@ export class Panels {
       pairs: () => this.pairs(),
       menu: () => this.menu(),
       recipe: () => this.recipe(),
+      kitchen: () => kitchenPanel(this),
       crew: () => this.crew(),
       decorate: () => this.decorate(),
       album: () => this.album(),
@@ -530,7 +589,8 @@ export class Panels {
           X.sold + ' × ' + s.sold[id],
         ) +
         (known
-          ? hint(G.price) +
+          ? recordedMix(s, id) +
+            hint(G.price) +
             hint(G.menu) +
             btn('feature:' + id, (s.featured[f.type] === id ? L.cancel : '') + L.featured, 'primary block')
           : trialDetails(s, id)),
@@ -754,14 +814,20 @@ export class Panels {
     const s = this.s,
       sel = s.slots[this.slot]
     const intro = tabs('tab', [L.bag, L.market], this.tab)
-    const supplies = this.supplyRecipe >= 0 ? [trial(this.supplyRecipe).ingredient, 2] : []
+    const supplies = [
+      ...new Set([
+        this.supplyItem,
+        ...this.supplySides,
+        ...(this.supplyRecipe >= 0 ? [trial(this.supplyRecipe).ingredient, 2] : []),
+      ]),
+    ].filter((i) => i >= 0)
     const goods = supplies.concat(market.filter((id) => !supplies.includes(id)))
     if (this.tab)
       return this.frame(
         X.shop,
         intro +
           (this.supplyRecipe >= 0
-            ? trialProgress(s, this.supplyRecipe, 'market') + hint(researchText.stock)
+            ? trialProgress(s, this.supplyRecipe, 'market', this.supplySides) + hint(researchText.stock)
             : row(
                 G.auto,
                 btn('autoBuy', L.autoBuy + ' ' + (s.autoBuy ? L.on : L.off), s.autoBuy ? 'green' : ''),
@@ -900,7 +966,7 @@ export class Panels {
         G.menu,
         S.research,
         researchText.insight + ' · ' + earnings.join(' · '),
-        messages.capped,
+        researchText.batchGuide,
         messages.coins,
         G.bag,
         G.garden,

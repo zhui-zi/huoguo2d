@@ -8,9 +8,14 @@ import { C, city } from './chain.ts'
 import './style.css'
 import './garden.css'
 import './research.css'
+import './kitchen.css'
+import { KitchenScene, potInput } from './kitchenScene.ts'
+import { researchPlan } from './research.ts'
+import kitchenText from './kitchen.json' with { type: 'json' }
+import orchard from './orchard.json' with { type: 'json' }
 import { GardenScene } from './gardenScene.ts'
 import { gardenLayout } from './gardenLayout.ts'
-import { gardenAt } from './garden.ts'
+import { crops, gardenAt, unlockedCrop } from './garden.ts'
 import { gardenInput } from './gardenInput.ts'
 import { refreshGarden } from './gardenPanel.ts'
 import { O } from './furnish.ts'
@@ -30,7 +35,8 @@ let untouched = previous ? '' : JSON.stringify(game.s)
 const scene = new Scene(document.querySelector<HTMLElement>('#world')!),
   ui = new Panels(game),
   shop = scene.app.stage,
-  garden = new GardenScene()
+  garden = new GardenScene(),
+  kitchen = new KitchenScene()
 const loading = document.querySelector<HTMLElement>('#loading')!
 const toast = document.querySelector<HTMLElement>('#toast')!
 const file = document.querySelector<HTMLInputElement>('#import')!
@@ -113,6 +119,10 @@ function flush() {
 }
 let gardenKey = ''
 function update() {
+  if (ui.key === 'kitchen') {
+    kitchen.show(ui.modal, ui.kitchen!, ui.kitchenAttempt)
+    kitchen.paint(0)
+  } else kitchen.clear()
   if (ui.key === 'garden') {
     const layout = ui.gardenLayout
     scene.app.stage = garden.stage
@@ -143,10 +153,15 @@ function update() {
   drawHud(game, scene, paused)
 }
 function leave() {
-  if (ui.key === 'garden' && ui.tab) {
+  if (ui.key === 'kitchen' && ui.kitchenHelp) {
+    ui.kitchenHelp = false
+    ui.render()
+  } else if (ui.key === 'kitchen' || (ui.key === 'counter' && ui.dipIndex >= 0)) ui.goBack()
+  else if (ui.key === 'garden' && ui.tab) {
     ui.tab = 0
     ui.render()
   } else if (ui.key === 'bag' && ui.fromGarden) ui.open('garden')
+  else if (ui.kitchen) ui.open('kitchen')
   else if (ui.supplyRecipe >= 0) ui.open('recipe', ui.supplyRecipe)
   else ui.close()
   update()
@@ -285,6 +300,7 @@ function action(cmd: string) {
       ui.render(false)
       return
     case 'mixTable':
+      ui.remember()
       ui.open('counter', i + 1)
       return
     case 'spice': {
@@ -304,16 +320,16 @@ function action(cmd: string) {
         if (ui.dipIndex < 0) {
           notify(D.saved)
           leave()
-        } else ui.open('order', ui.dipIndex)
+        } else ui.goBack()
         return
       }
       break
     case 'followDip':
       s.tables[ui.dipIndex].dip = null
-      ui.open('order', ui.dipIndex)
+      ui.goBack()
       return
     case 'backOrder':
-      ui.open('order', ui.dipIndex)
+      ui.goBack()
       return
     case 'refill':
       game.refillDip([i])
@@ -542,6 +558,7 @@ function action(cmd: string) {
       leave()
       return
     case 'tab':
+      if (ui.key === 'garden') toast.classList.remove('visible')
       ui.tab = i
       reset = true
       break
@@ -568,10 +585,52 @@ function action(cmd: string) {
       s.featured[foods[i].type] = s.featured[foods[i].type] === i ? -1 : i
       break
     case 'learn':
-      game.research([i])
-      break
+      if (ui.key === 'recipe' && ui.idx === i && researchPlan(s, [i]).ids.length) ui.openKitchen([i])
+      return
     case 'learn10':
-      game.research(ui.filtered().map((f) => f.id))
+      if (ui.key === 'menu') {
+        const { ids } = researchPlan(
+          s,
+          ui.filtered().map((f) => f.id),
+        )
+        if (ids.length) ui.openKitchen(ids)
+      }
+      return
+    case 'freePot':
+      if (ui.key === 'menu' && s.totals.served >= 3) ui.openKitchen([])
+      return
+    case 'potHelp':
+      ui.kitchenHelp = !ui.kitchenHelp
+      if (ui.kitchenHelp) ui.kitchen?.hold()
+      break
+    case 'leavePot':
+      leave()
+      return
+    case 'raw':
+      if (!ui.kitchen?.toggle(i)) notify(kitchenText.full)
+      else if (ui.kitchen.parts.includes(i)) play('soup')
+      break
+    case 'emptyPot':
+    case 'adjustPot':
+      ui.kitchen?.adjust(k === 'emptyPot')
+      break
+    case 'firePot':
+      if (ui.kitchen?.fire(s)) play('soup')
+      break
+    case 'retryStove':
+      ui.kitchenAttempt++
+      break
+    case 'holdPot':
+      ui.kitchen?.hold()
+      break
+    case 'tastePot':
+      ui.kitchen?.taste()
+      break
+    case 'savePot':
+      if (ui.kitchen && game.research(ui.kitchen)) play('cash')
+      break
+    case 'nextPot':
+      ui.kitchen?.advance()
       break
     case 'hire':
       game.hire(i)
@@ -649,12 +708,33 @@ function action(cmd: string) {
       gardenKey = ''
       break
     case 'crop':
+      if (!unlockedCrop(s, i)) {
+        notify(orchard.unlock.replace('{n}', String(crops[i].unlock)))
+        return
+      }
       ui.crop = i
+      ui.seedPage = Math.floor(i / 3)
+      ui.tab = 0
+      break
+    case 'seedPage':
+      ui.seedPage = (ui.seedPage + 1) % (crops.length / 3)
+      ui.crop = ui.seedPage * 3
+      break
+    case 'soilMode':
+      if (!s.orchard.compost && !ui.fertilizing) return notify(orchard.noMore)
+      ui.fertilizing = !ui.fertilizing
+      break
+    case 'setTrap':
+      if (game.setTrap(i)) ui.tab = 0
+      break
+    case 'collectTrap':
+      if (game.collectTrap()) ui.tab = 0
       break
     case 'plant':
     case 'plantAll':
     case 'harvest':
     case 'harvestAll':
+    case 'fertilize':
     case 'water': {
       const now = Date.now()
       const bag = k.startsWith('harvest')
@@ -663,18 +743,21 @@ function action(cmd: string) {
       s.plots.forEach((p, j) => {
         if (!k.endsWith('All') && i !== j) return
         const crop = p.crop
-        if (k === 'water') {
+        if (k === 'fertilize') {
+          if (game.fertilize(j, now)) garden.effect('fertilize', j, crop)
+        } else if (k === 'water') {
           if (p.watered) return
           game.water(j, now)
           if (p.watered) garden.effect('water', j, crop)
         } else if (k.startsWith('plant')) {
           game.plant(j, ui.crop, now)
-          if (crop !== p.crop) garden.effect('plant', j, p.crop)
+          if (crop !== s.plots[j].crop) garden.effect('plant', j, s.plots[j].crop)
         } else {
           game.harvest(j, now)
-          if (crop !== p.crop) garden.effect('harvest', j, crop, bag)
+          if (crop !== s.plots[j].crop) garden.effect('harvest', j, crop, bag)
         }
       })
+      if (!s.orchard.compost) ui.fertilizing = false
       break
     }
     case 'pet':
@@ -717,6 +800,7 @@ function trigger(cmd: string) {
   persist()
 }
 gardenInput(ui.modal, trigger)
+potInput(ui.modal, trigger)
 document.addEventListener('click', (e) => {
   const node = e.target as HTMLElement
   if (node === ui.modal) {
@@ -768,10 +852,13 @@ ui.modal.addEventListener('input', (e) => {
 })
 ui.modal.addEventListener('compositionend', changeSearch)
 
-let dragging = -1,
+let tasting = false,
+  dragging = -1,
   origin = { x: 0, y: 0 },
   moved = false
 ui.modal.addEventListener('pointerdown', (e) => {
+  if (e.isPrimary && e.button === 0)
+    tasting = ui.key === 'kitchen' && !!(e.target as Element).closest('[data-a="tastePot"]')
   if (
     e.isPrimary &&
     e.button === 0 &&
@@ -798,6 +885,7 @@ ui.modal.addEventListener('pointermove', (e) => {
   }
 })
 document.addEventListener('pointerup', (e) => {
+  if (e.isPrimary) tasting = false
   if (ui.heldHeat !== null)
     window.setTimeout(() => {
       if (ui.key === 'heat' && !ui.modal.querySelector(':active')) ui.heldHeat = null
@@ -812,13 +900,21 @@ document.addEventListener('pointerup', (e) => {
   dragging = -1
 })
 document.addEventListener('pointercancel', () => {
+  tasting = false
   ui.heldHeat = null
   if (dragging >= 0) {
     dragging = -1
     ui.render()
   }
 })
+window.addEventListener('blur', () => {
+  tasting = false
+})
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && ui.key === 'kitchen' && ui.kitchen?.moving) {
+    ui.kitchen.hold()
+    ui.render()
+  }
   persist()
   music()
 })
@@ -858,6 +954,26 @@ async function start() {
     if (!paused && !ui.key) game.tick(dt * game.s.speed)
     if (!paused && !ui.key) scene.render(game.s, dt)
     if (ui.key === 'garden') garden.draw(game.s, ui.gardenLayout, view.scrollTop, dt, scene.text.icons7)
+    if (ui.key === 'kitchen' && ui.kitchen) {
+      const pot = ui.kitchen
+      // A long press should taste the broth at contact, not after release.
+      if (pot.moving && !tasting) {
+        pot.tick(dt, game.s.pace)
+        if (!pot.moving) ui.render()
+        const needle = ui.modal.querySelector<HTMLElement>('#potNeedle')!
+        needle.style.left = pot.heat + '%'
+        const output = ui.modal.querySelector<HTMLElement>('#potHeat')!
+        const reading = Math.round(pot.heat) + '%'
+        if (output.textContent !== reading) output.textContent = reading
+        const ladle = ui.modal.querySelector('.ladle')
+        const hot = pot.stage >= 0
+        if (ladle && ladle.classList.contains('hot') !== hot) {
+          ladle.classList.toggle('hot', hot)
+          ladle.querySelector('span')!.textContent = hot ? kitchenText.readyNow : kitchenText.taste
+        }
+      }
+      kitchen.paint(dt)
+    }
     if (game.events.length) {
       flush()
       last = 0

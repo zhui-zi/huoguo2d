@@ -2021,8 +2021,7 @@ nav {
 .saucers,
 .dipSummary,
 .dipTop,
-.dipButtons,
-.dipRow {
+.dipButtons {
   display: flex;
   align-items: center;
   gap: 0.5em;
@@ -2032,8 +2031,7 @@ nav {
   flex: none;
   gap: 0.16em;
 }
-.dipTop,
-.dipRow {
+.dipTop {
   padding: 0.6em 0.76em;
   background: #fff5d8;
   border: 2px solid #d69b56;
@@ -2049,18 +2047,93 @@ nav {
 .dipSummary {
   gap: 0.8em;
 }
-.dipRow {
-  padding: 0.37em 0.62em;
-  font-size: 0.96em;
+.billLine:has(.dipRow) {
+  gap: 0.46em;
 }
-.dipRow > div:nth-child(2) {
-  flex: 1;
+.billLine > div {
+  min-width: 0;
+  text-wrap: balance;
 }
-.dipRow .spice {
-  width: 2.36em;
-}
-.dipRow button {
+.billLine .dipRow {
+  margin-left: auto;
   flex-shrink: 0;
+  gap: 0.3em;
+  padding: 0.28em 0.72em 0.28em 0.36em;
+  font-size: 0.97em;
+  min-height: 3.1em;
+  white-space: nowrap;
+  color: #732908;
+  background: linear-gradient(#fff7cd, #ffc45e);
+  box-shadow:
+    inset 0 2px #fff9d6,
+    0 3px #894224;
+}
+.dipRow small {
+  color: inherit;
+  margin: 0;
+  font-size: 0.83em;
+  line-height: 1.25;
+}
+.dipRow .sauceIcon {
+  width: 2.5em;
+  aspect-ratio: 1;
+  background: url(/art/kitchen/food.webp) 100% 100% / 400% 300%;
+}
+.dipStack {
+  display: flex;
+  align-items: center;
+  padding-right: 0.1em;
+}
+.dipStack .spice {
+  width: 2.15em;
+}
+.dipStack .spice + .spice {
+  margin-left: -1.25em;
+}
+.dipRow.empty:has(+ .primary:enabled) {
+  border-color: #bd530e;
+  box-shadow:
+    0 0 0 0.13em #ffbf3e,
+    0 0.2em #81350d;
+}
+.dipRow.filled {
+  background: linear-gradient(#f3ffd3, #bde58e);
+  border-color: #55782d;
+  color: #305319;
+}
+.dipRow.warn {
+  background: linear-gradient(#fff2cd, #ffa38d);
+  border-color: #b03818;
+  color: #8a240e;
+}
+@media (max-width: 400px), (max-height: 480px) {
+  .billLine .dipRow {
+    padding: 0.25em 0.45em;
+  }
+  .dipRow .sauceIcon {
+    width: 2em;
+  }
+  .dipStack .spice {
+    width: 1.7em;
+  }
+  .order .billLine .primary {
+    padding-inline: 0.68em;
+  }
+}
+@media (max-width: 355px), (max-height: 480px) and (max-width: 720px) {
+  .billLine:has(.dipRow) {
+    gap: 0.32em;
+  }
+  .dipRow .sauceIcon,
+  .dipRow .dipStack {
+    display: none;
+  }
+  .billLine .dipRow {
+    min-width: 4.6em;
+  }
+  .order .billLine .primary {
+    padding-inline: 0.48em;
+  }
 }
 .emptySaucer,
 .dropSpice {
@@ -2139,9 +2212,6 @@ nav {
   .counter .tabs button {
     padding: 0.62em 0.3em;
   }
-  .dipRow {
-    font-size: 0.89em;
-  }
 }
 @media (max-height: 500px) {
   .dipTop {
@@ -2154,9 +2224,6 @@ nav {
   }
   .dipButtons button {
     padding: 0.45em 0.6em;
-  }
-  .dipRow {
-    font-size: 0.88em;
   }
 }
 

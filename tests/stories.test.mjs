@@ -1,3 +1,4 @@
+import { tasting } from './cook.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game, newTable, total } from '../src/game.ts'
@@ -162,7 +163,7 @@ test('A pending research task leaves the cook free to serve other orders', () =>
   assert.equal(s.tables[0].phase, 2)
   assert.ok(!a.done)
   s.coins = 1000
-  assert.ok(g.research([goal]))
+  assert.ok(g.research(tasting(g, goal)))
   host(g, B.cities[0].guest)
   assert.ok(a.done)
 })

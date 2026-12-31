@@ -7,6 +7,7 @@ import P from '../src/path.json' with { type: 'json' }
 import Q from '../src/chronicle.json' with { type: 'json' }
 import N from '../src/nutstore.json' with { type: 'json' }
 import reset from '../src/reset.json' with { type: 'json' }
+import k from '../src/kitchen.json' with { type: 'json' }
 
 const titles = [
   W.title,
@@ -25,6 +26,9 @@ const titles = [
   X.shop,
   L.bag,
   P.garden,
+  k.title,
+  k.free,
+  k.queueTitle,
   L.cat,
   L.accounts,
   L.settings,

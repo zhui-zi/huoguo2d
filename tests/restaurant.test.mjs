@@ -1,3 +1,4 @@
+import { tasting } from './cook.mjs'
 import { fillOrder, validOrder, mainLimit } from '../src/orders.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -142,10 +143,12 @@ test('No charge for failed cooking, no negative stock or repeated card spending'
   assert.equal(s.coins, 200 - cost)
   s.totals.served = 3
   s.bag[2] = 1
-  assert.equal(g.research([1]), false)
+  assert.equal(g.research(tasting(g, 1)), false)
   assert.equal(s.bag[2], 1)
   s.bag[foods[1].ingredient] = 2
-  g.research([1, 1, 2])
+  s.bag[1] = 1
+  assert.ok(g.research(tasting(g, 1, undefined, [1])))
+  assert.equal(s.bag[1], 0)
   assert.equal(s.bag[2], 0)
   assert.ok(s.menu.includes(1) && !s.menu.includes(2))
   assert.equal(s.menu.length, 11)

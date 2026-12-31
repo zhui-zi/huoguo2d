@@ -3,21 +3,44 @@ import { L, X, guestTaste } from './data.ts'
 import { after, btn, chip, coin, hint, row, svg } from './ui.ts'
 import type { Panels } from './panels.ts'
 import type { State, Table } from './game.ts'
+import k from './kitchen.json' with { type: 'json' }
 export const spice = (i: number) =>
   `<span class="spice" style="background-position:${(i % 6) * 20}% ${(Math.floor(i / 6) / 3) * 100}%"></span>`
 const tray = (ids: number[]) => '<div class="saucers">' + ids.map(spice).join('') + '</div>'
 const mixTitle = (ids: number[]) =>
   blend(ids)?.name ?? (ids.length ? ids.map((i) => D.ingredients[i].name).join(' · ') : D.disable)
 
-export function dipRow(s: State, t: Table, i: number, cost: number) {
+export function dipRow(s: State, t: Table, i: number, cost: number, goal: number) {
   if (s.totals.served < opensAt) return ''
   const plan = planDip(s, t, cost)
-  const info = plan.ready
-    ? plan.ids.length
-      ? mixTitle(plan.ids) + ' +' + dipBonus(t.guest, plan.ids)
-      : D.disable
-    : D.missing
-  return `<div class="dipRow">${tray(plan.ids)}<div>${t.dip === null ? D.house : D.bowl}<small>${info}${plan.ready && plan.cost ? ' · ' + D.refill + coin(plan.cost) : ''}</small></div>${btn('mixTable:' + i, D.mix)}</div>`
+  const ready = plan.ready && plan.ids.length > 0
+  const quest = goal >= 0 && (!ready || !plan.ids.includes(goal))
+  const tag = !plan.ready
+    ? k.dipShort
+    : quest
+      ? k.dipNeeded
+      : !ready
+        ? t.dip === null
+          ? k.dipEmpty
+          : D.disable
+        : t.dip === null
+          ? k.dipHouse
+          : k.dipTable
+  const bonus = ready ? ' +' + dipBonus(t.guest, plan.ids) : ''
+  const refill = plan.ready && plan.cost ? k.dipRefill.replace('{n}', String(plan.cost)) : ''
+  const name = ready ? D.bowl : D.mix
+  const detail = [tag, mixTitle(plan.ids), bonus, refill].filter(Boolean).join(' · ')
+  const style = !plan.ready || quest ? 'warn' : ready ? 'filled' : 'empty'
+  const art = plan.ids.length
+    ? `<i class="dipStack">${plan.ids.map(spice).join('')}</i>`
+    : '<i class="sauceIcon"></i>'
+  return btn(
+    'mixTable:' + i,
+    `${art}<span>${name}${bonus}<small>${refill || tag}</small></span>`,
+    'dipRow ' + style,
+    false,
+    D.mix + ' · ' + detail,
+  )
 }
 
 export function counterPanel(p: Panels) {

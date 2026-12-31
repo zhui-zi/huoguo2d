@@ -21,7 +21,7 @@ export function gardenInput(modal: HTMLElement, trigger: (command: string) => vo
     stop()
     suppressClick = false
     const source = (e.target as Element).closest<HTMLButtonElement>('.garden .seed, .garden .bedAction')
-    if (!source || source.disabled) return
+    if (!source || source.disabled || source.classList.contains('locked')) return
     stroke = {
       id: e.pointerId,
       source,
@@ -47,7 +47,14 @@ export function gardenInput(modal: HTMLElement, trigger: (command: string) => vo
       if (e.type === 'pointermove') modal.setPointerCapture(e.pointerId)
       trigger(s.command)
       cursor.className =
-        'heldTool gardenTool ' + (action === 'plant' ? 'seedsBag' : action === 'water' ? 'can' : 'basket')
+        'heldTool gardenTool ' +
+        (action === 'plant'
+          ? 'seedsBag'
+          : action === 'water'
+            ? 'can'
+            : action === 'fertilize'
+              ? 'fertilizer'
+              : 'basket')
       document.body.appendChild(cursor)
     }
     cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`

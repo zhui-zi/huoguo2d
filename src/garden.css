@@ -56,8 +56,7 @@
 .gardenBulk,
 .seedTime,
 .seedCheck,
-.bedSign,
-.gardenGuide article div span {
+.bedSign {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -217,6 +216,28 @@
 }
 .plant .bedSign svg {
   color: #d5ff85;
+}
+.plant:has(.lastCrop) .bedSign {
+  bottom: 62%;
+}
+.lastCrop {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: max(56%, 38% + 1.65em);
+  gap: 0.2em;
+  color: #fff0cb;
+  background: #45220bd9;
+  padding: 0.08em 0.56em;
+  border: 1px solid #deb478;
+  border-radius: 0.55em;
+  box-shadow: 0 0.14em #5e3017;
+  font-size: 0.84em;
+  white-space: nowrap;
+}
+.lastCrop.rotate {
+  border-color: #cbf697;
+  background: #233f1deb;
 }
 .water .bedSign,
 .wet .bedSign {
@@ -396,27 +417,309 @@
   touch-action: pan-y;
 }
 .gardenGuide article {
-  width: min(28em, 100%);
-  background: #ffefc9;
+  display: flex;
+  flex-direction: column;
+  width: min(32em, 100%);
+  min-height: 0;
+  max-height: calc(100dvh - 2.4em);
+  background: #fff0cc;
   border: 3px solid #72331d;
-  padding: 0.7em 1.45em 1.25em;
-  border-radius: 1.4em;
-  text-align: center;
+  border-radius: 1.35em;
   box-shadow:
-    inset 0 0 0 0.18em #f0b756,
+    inset 0 0 0 0.2em #eca952,
     var(--shade);
+  padding: 0.72em 0.95em 0.92em;
 }
-.gardenGuide p {
+.gardenGuide .bookPage2 {
+  width: min(51em, 100%);
+}
+.bookHead,
+.bookFoot,
+.seedCard,
+.baitChoice > div,
+.gardenWeather {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+}
+.bookHead h2 {
+  margin: 0.2em 0.4em;
+  color: #633214;
+}
+.bookClose {
+  width: 2.5em;
+  height: 2.5em;
+  padding: 0;
+  border-radius: 50%;
+}
+.bookBody {
+  margin: 0.55em 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0.15em 0.3em;
+}
+.bookBody p {
+  margin: 0.55em 0;
+  line-height: 1.5;
+}
+.bookFoot {
+  justify-content: flex-end;
+  gap: 0.6em;
+  padding-top: 0.55em;
+  border-top: 1px solid #d5a675;
+}
+.bookFoot button {
+  font-size: 0.95em;
+  padding: 0.52em 0.83em;
+}
+.bookFoot .primary {
+  margin-left: auto;
+}
+.seedList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7em;
+  padding: 0 0 0.26em;
+}
+.seedCard {
+  padding: 0.46em 0.65em 0.46em 0.45em;
+  background: #fff6de;
+  box-shadow: 0 0.16em #bc7842;
+  border-color: #d29a59;
   text-align: left;
-  line-height: 1.55;
+  line-height: 1.45;
 }
-.gardenGuide article div span {
+.seedCard.favorable {
+  background: #fff1b7;
+}
+.seedCard.marked {
+  background: #e0f1c4;
+  border-color: #5f8439;
+  box-shadow: 0 0.16em #486436;
+}
+.seedCard:disabled {
+  opacity: 1;
+  background: #eddcc4;
+  color: #775038;
+  filter: grayscale(0.4);
+}
+.seedPic {
+  display: grid;
+  justify-items: center;
+  gap: 0.12em;
+  min-width: 4.1em;
+  font-size: 0.9em;
+}
+.seedPic .cropIcon {
+  width: 3.6em;
+  height: 3.6em;
+}
+.seedStats {
+  flex: 1;
+  display: grid;
+  gap: 0.15em;
+  font-size: 0.86em;
+}
+.seedStats svg {
+  margin-right: 0.2em;
+}
+.seedStats b {
+  font-size: 1.1em;
+}
+.seedStats > span:last-child {
+  color: #405e2b;
+}
+.seedCard:disabled .seedStats > span:last-child {
+  color: #8f3b15;
+}
+.fieldNote,
+.baitChoice {
+  padding: 0.62em 0.8em;
+  border-radius: 0.85em;
+  background: #fff9e8;
+  border: 1px solid #dbad6d;
+}
+.fieldNote .cropIcon {
+  vertical-align: middle;
+}
+.baitChoice {
+  margin: 0.58em 0;
+  text-align: center;
+}
+.baitChoice > div {
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2em 0.48em;
+}
+.baitChoice > div:last-child {
+  margin: 0.34em 0;
+  color: #794520;
+  gap: 1.2em;
+}
+.trapPic {
+  text-align: center;
+}
+.trapPic .gardenTool {
+  width: 6.8em;
+  height: 6.8em;
+}
+.cropIcon.sheet1 {
+  background-image: url(/art/garden/field.webp);
+}
+.cropIcon.sheet2 {
+  background-image: url(/art/garden/orchard.webp);
+}
+.gardenTool:is(.fishTrap, .fullTrap, .ledger, .fertilizer) {
+  background-image: url(/art/garden/basket.webp);
+}
+.gardenTool.fullTrap {
+  background-position: 100% 0;
+}
+.gardenTool.fertilizer {
+  background-position: 0 100%;
+}
+.gardenTool.ledger {
+  background-position: 100% 100%;
+}
+.gardenWeather {
+  margin-right: auto;
+  margin-left: 0.62em;
+  padding: 0.45em 0.7em;
+  border-radius: 1.7em;
   gap: 0.25em;
-  margin: 0.36em 0;
+  white-space: nowrap;
 }
-.gardenGuide button {
-  margin-top: 0.55em;
-  min-width: 7em;
+.gardenWeather svg:first-child {
+  color: #c36118;
+}
+.gardenWeather svg:last-child {
+  width: 1em;
+}
+.fishSpot {
+  position: absolute;
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 0;
+  translate: -50% -50%;
+  flex-direction: column;
+  font-size: 0.9em;
+  min-width: 3.9em;
+}
+.fishSpot:enabled:hover,
+.fishSpot:active {
+  translate: -50% -50%;
+  filter: brightness(1.12);
+}
+.fishSpot .gardenTool {
+  width: 3.45em;
+  height: 3.45em;
+  filter: drop-shadow(0 0.2em 0.15em #3d271379);
+}
+.fishSpot > span {
+  color: #fff8dc;
+  background: #104c4a;
+  padding: 0.12em 0.75em;
+  border: 1.5px solid #ffebad;
+  border-radius: 2em;
+  box-shadow: 0 0.1em #4b2d1c;
+  margin-top: -0.34em;
+  position: relative;
+  white-space: nowrap;
+}
+.fishSpot.catch > span {
+  background: #ffa922;
+  color: #542709;
+}
+.fishSpot.catch .gardenTool {
+  animation: ripe 1.4s infinite;
+}
+.boost {
+  font-style: normal;
+  font-size: 0.89em;
+  color: #f3ffce;
+  background: #33591b;
+  padding: 0.17em 0.47em;
+  border-radius: 1.5em;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
+  text-shadow: none;
+}
+.bedAction > .boost {
+  position: absolute;
+  top: 6%;
+  right: 5%;
+  border: 1px solid #f3de9e;
+  box-shadow: 0 0.12em #5d381ccc;
+}
+.boost svg {
+  width: 1em;
+  height: 1em;
+}
+.fertilize .bedSign {
+  background: #835025;
+  color: #fff0cd;
+}
+.gardenBulk .soilMode[aria-pressed='true'] {
+  background: #29543b;
+  color: #fff5d7;
+  border-color: #92bd51;
+  box-shadow:
+    inset 0 0 0 0.09em #b8ee82,
+    0 0.13em #4c421a;
+}
+.seed.locked {
+  opacity: 0.77;
+  filter: saturate(0.35);
+}
+.seedNext {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 0.16em 0.39em;
+  height: 3.34em;
+  border-radius: 0.82em;
+  border: 1px solid #ab652d;
+  box-shadow: 0 0.15em #ae5b2f;
+}
+.seedNext span {
+  font-size: 0.73em;
+}
+.gardenTip .mini {
+  width: 1.34em;
+  height: 1.34em;
+}
+@media (max-width: 720px) {
+  .gardenGuide article {
+    font-size: clamp(13px, 3.65vw, 15px);
+    padding: 0.61em 0.58em 0.94em;
+  }
+  .seedList {
+    grid-template-columns: 1fr;
+  }
+  .bookFoot button {
+    padding-inline: 0.6em;
+  }
+  .gardenGuide .bookHead h2 {
+    font-size: 1.33em;
+  }
+  .seedCard {
+    gap: 0.45em;
+    padding-inline: 0.32em;
+  }
+  .seedStats {
+    font-size: 0.93em;
+  }
+  .bookBody {
+    padding-inline: 0.05em;
+  }
 }
 .garden:is(.tall, .square) {
   font-size: clamp(13px, min(3.7vw, 2.6vh), 23px);
@@ -523,9 +826,7 @@
   .garden.square .gardenBar {
     gap: 0.52em;
   }
-  .gardenGuide article {
-    padding: 0.48em 1em;
-  }
+
   .gardenGuide p {
     margin: 0.32em 0;
   }
@@ -537,5 +838,158 @@
   .garden.tall .gardenTip {
     position: fixed;
     top: calc(max(2.1vh, env(safe-area-inset-top)) + 4.55em);
+  }
+}
+.garden .gardenBulk button {
+  white-space: nowrap;
+}
+.garden:is(.tall, .square) .gardenBulk {
+  width: min(94vw, 31em);
+  gap: 0.38em;
+}
+.garden:is(.tall, .square) .gardenBulk button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.34em;
+  gap: 0.12em;
+  border-radius: 1em;
+  font-size: 0.93em;
+}
+.garden:is(.tall, .square) .gardenBulk .gardenTool {
+  width: 2.13em;
+  height: 2.13em;
+}
+.garden:is(.tall, .square) .seed {
+  font-size: 0.92em;
+}
+.garden:is(.tall, .square) .seed .cropIcon {
+  width: 2.4em;
+  height: 2.4em;
+}
+.garden:is(.tall, .square) .gardenWeather {
+  font-size: 0.93em;
+}
+.gardenTip {
+  max-width: 96vw;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .garden .gardenWeather {
+    margin-left: 0.45em;
+    padding: 0.45em 0.53em;
+  }
+  .garden .gardenLinks {
+    gap: 0.44em;
+  }
+  .garden:is(.tall, .square) .gardenBulk button {
+    flex-direction: column;
+    font-size: 0.94em;
+    height: 3.78em;
+  }
+  .garden:is(.tall, .square) .gardenBulk .gardenTool {
+    width: 2.4em;
+    height: 2.4em;
+    margin-top: -0.77em;
+  }
+  .garden:is(.tall, .square) .seed {
+    gap: 0;
+    padding: 0 0.05em;
+  }
+  .garden .gardenTip {
+    font-size: 0.85em;
+  }
+  .garden .gardenTitle {
+    padding-right: 0.74em;
+  }
+}
+@media (max-width: 360px) {
+  .garden .gardenWeather svg:last-child {
+    display: none;
+  }
+  .garden .gardenWeather {
+    padding: 0.5em;
+  }
+  .garden .gardenTip {
+    font-size: 0.81em;
+  }
+  .garden:is(.tall, .square) .seed .cropIcon {
+    width: 2.03em;
+    height: 2.03em;
+  }
+  .garden .seedNext {
+    padding-inline: 0.24em;
+  }
+}
+@media (max-width: 1160px) {
+  .garden.wide .gardenBulk button {
+    padding: 0 0.5em;
+    gap: 0.12em;
+  }
+  .garden.wide .gardenBulk .gardenTool {
+    width: 2.4em;
+    height: 2.4em;
+  }
+  .garden.wide .seed {
+    padding: 0 0.3em;
+  }
+}
+@media (max-width: 910px) {
+  .garden.wide .gardenBulk button {
+    flex-direction: column;
+    gap: 0.06em;
+    height: 3.92em;
+  }
+  .garden.wide .gardenBulk .gardenTool {
+    width: 2.34em;
+    height: 2.34em;
+  }
+  .garden.wide .seed {
+    gap: 0.18em;
+  }
+  .garden.wide .gardenTip {
+    left: auto;
+    right: 9.8em;
+    font-size: 0.88em;
+    max-width: 40vw;
+    overflow: hidden;
+  }
+}
+@media (max-width: 750px) and (min-aspect-ratio: 135/100) {
+  .garden.wide .gardenTip {
+    display: none;
+  }
+  .garden.wide .seeds {
+    padding: 0.2em;
+  }
+  .garden.wide .seed .cropIcon {
+    width: 2.15em;
+    height: 2.15em;
+  }
+  .garden.wide .seed {
+    padding-inline: 0.22em;
+  }
+  .garden.wide .gardenBulk {
+    gap: 0.32em;
+  }
+  .garden.wide .gardenBulk button {
+    padding: 0 0.39em;
+  }
+}
+@media (max-height: 620px) and (min-aspect-ratio: 135/100) {
+  .garden.wide .fishSpot {
+    font-size: 0.8em;
+  }
+  .garden.wide .gardenBar {
+    margin-bottom: 0.26em;
+  }
+  .garden.wide .gardenTip {
+    left: auto;
+    right: 10em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fishSpot.catch .gardenTool,
+  .harvest .bedSign {
+    animation: none;
   }
 }
