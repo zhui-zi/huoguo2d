@@ -229,19 +229,103 @@ test('A failed ingredient sheet can be retried without losing the mix or loading
 }) => {
   let fail = true
   const art = new Set<string>()
+  const retried: string[] = []
   page.on('request', (r) => {
     if (r.url().includes('/art/kitchen/')) art.add(new URL(r.url()).pathname.split('/').pop()!)
+    if (r.url().includes('?retry=')) retried.push(new URL(r.url()).pathname)
   })
   await page.route('**/art/kitchen/cuts.webp*', (r) => (fail ? r.abort() : r.continue()))
   await menu(page)
   await enter(page, 129, false)
   await expect(control(page, 'retryStove')).toBeVisible()
+  await expect(page.locator('.broth')).toBeVisible()
+  await expect(page.locator('#modal')).toHaveAttribute('data-stove-ready', '')
+  await expect.poll(() => visibleFood(page)).toBeGreaterThan(1500)
+  expect(retried).toEqual(['/art/kitchen/cuts.webp'])
   fail = false
   await tap(page, 'retryStove')
+  await expect.poll(() => retried).toEqual(['/art/kitchen/cuts.webp', '/art/kitchen/cuts.webp'])
+  await expect(control(page, 'retryStove')).toBeHidden()
   await expect(page.locator('.broth')).toBeVisible()
   await expect(page.locator('.inPot')).toHaveCount(2)
   expect(art.has('cuts.webp')).toBe(true)
   expect(art.has('drinks.webp') || art.has('dimsum.webp') || art.has('griddle.webp')).toBe(false)
+})
+
+async function visibleFood(page: Page) {
+  return page.locator('.broth').evaluate((el) => {
+    const ctx = (el as HTMLCanvasElement).getContext('2d')!
+    const pixels = ctx.getImageData(282, 238, 575, 300).data
+    let count = 0
+    for (let a = 3; a < pixels.length; a += 32) if (pixels[a] > 120) count++
+    return count
+  })
+}
+
+test('Every station keeps its backdrop and ingredients when full-size images cannot load', async ({
+  page,
+}) => {
+  await page.route('**/art/kitchen/*', (r) => r.abort())
+  await page.route('**/art/food15.webp*', (r) => r.abort())
+  await menu(page)
+  const seen = new Set<string>()
+  for (const id of [129, 385, 481, 545, 1]) {
+    await enter(page, id, false)
+    await expect(control(page, 'retryStove')).toBeVisible()
+    await expect(page.locator('.broth')).toBeVisible()
+    const preview = await page.locator('.kitchenView').evaluate(async (el) => {
+      const image = new Image()
+      image.src = getComputedStyle(el).backgroundImage.slice(5, -2)
+      await image.decode()
+      return [image.naturalWidth, image.naturalHeight, image.src.slice(-72)] as const
+    })
+    expect(preview.slice(0, 2)).toEqual([336, 224])
+    seen.add(preview[2])
+    await expect(page.locator('.raw .ingredientIcon').first()).toHaveCSS('background-image', /data:image/)
+    await expect.poll(() => visibleFood(page)).toBeGreaterThan(500)
+    if (id === 481 || id === 129) {
+      await tap(page, 'firePot')
+      await tap(page, 'method:' + finishStage(id))
+      await tap(page, 'step:0')
+      await expect.poll(() => visibleFood(page)).toBeGreaterThan(100)
+    }
+    await tap(page, 'leavePot')
+    await expect(page.locator('#modal')).not.toHaveAttribute('data-stove-error', '')
+    await tap(page, 'toMenu')
+  }
+  expect(seen.size).toBe(5)
+  expect((await state(page)).notebook).toHaveLength(0)
+})
+
+test('Delayed art and a transient error recover in place without restarting on each tap', async ({
+  page,
+}) => {
+  const requests: string[] = []
+  let unblock!: () => void
+  const release = new Promise<void>((resolve) => (unblock = resolve))
+  await page.route('**/art/kitchen/board.webp*', async (route) => {
+    requests.push('board')
+    await release
+    await route.continue()
+  })
+  await page.route('**/art/kitchen/cuts.webp*', (route) => {
+    const first = !requests.includes('cuts')
+    requests.push('cuts')
+    return first ? route.abort() : route.continue()
+  })
+  await menu(page)
+  await enter(page, 129)
+  await expect.poll(() => visibleFood(page)).toBeGreaterThan(1500)
+  await expect.poll(() => requests.filter((v) => v === 'cuts').length).toBe(2)
+  await expect(page.locator('.copper')).toHaveCSS('opacity', '0')
+  await tap(page, 'firePot')
+  await tap(page, 'method:0')
+  await tap(page, 'step:0')
+  unblock()
+  await expect(page.locator('.copper')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.cutHere.now')).toHaveAttribute('data-mark', '1')
+  await expect(control(page, 'retryStove')).toBeHidden()
+  expect(requests.filter((v) => v === 'board')).toHaveLength(1)
 })
 
 test('The first tap after a touch gesture confirms once and a slide never confirms', async ({

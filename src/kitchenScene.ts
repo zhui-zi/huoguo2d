@@ -1,4 +1,5 @@
-import { drawStation, stationImages, usedImages } from './stationScene.ts'
+import { drawStation } from './stationScene.ts'
+import { KitchenArt } from './kitchenArt.ts'
 import { clamp } from './data.ts'
 import { pantry } from './research.ts'
 import type { Kitchen } from './kitchen.ts'
@@ -27,8 +28,9 @@ function oval(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
 }
 
 export class KitchenScene {
-  private art = stationImages()
-  private atlas = this.art.food
+  readonly art = new KitchenArt(() => {
+    this.lastPaint = -1
+  })
   private action = ''
   private actionAt = -10
   private clock = 0
@@ -40,7 +42,7 @@ export class KitchenScene {
   private canvas: HTMLCanvasElement | null = null
   private lastPaint = -1
   private settleAt = 0
-  show(root: HTMLElement, pot: Kitchen, attempt: number) {
+  show(root: HTMLElement, pot: Kitchen) {
     if (this.current !== pot) {
       this.drops.clear()
       this.tastingAt = -10
@@ -57,22 +59,7 @@ export class KitchenScene {
       this.action = action
       this.actionAt = this.clock
     }
-    const art = root.querySelector<HTMLImageElement>('.copper')!
-    const images = [art]
-    for (const image of Object.values(this.art)) image.onload = image.onerror = null
-    for (const [image, file] of usedImages(this.art, pot)) {
-      const src = '/art/' + file + '.webp' + (attempt ? '?retry=' + attempt : '')
-      if (image.getAttribute('src') !== src) image.src = src
-      images.push(image)
-    }
-    const check = () => {
-      if (!art.isConnected) return
-      const error = images.some((img) => img.complete && !img.naturalWidth)
-      if (error || images.every((img) => img.naturalWidth)) root.toggleAttribute('data-stove-error', error)
-      this.lastPaint = -1
-    }
-    for (const img of images) img.onload = img.onerror = check
-    check()
+    this.art.show(root, pot)
     for (const i of this.drops.keys()) if (!pot.parts.includes(i)) this.drops.delete(i)
     for (const i of pot.parts) if (!this.drops.has(i)) this.drops.set(i, this.clock)
     this.lastPaint = -1
@@ -80,9 +67,8 @@ export class KitchenScene {
   }
   clear() {
     if (this.current) {
-      for (const img of Object.values(this.art)) img.onload = img.onerror = null
+      this.art.clear()
       this.action = ''
-      document.querySelector('#modal')?.removeAttribute('data-stove-error')
     }
     this.current = undefined
     this.canvas = null
@@ -106,7 +92,7 @@ export class KitchenScene {
       drawStation({
         c,
         pot,
-        art: this.art,
+        art: this.art.sprites,
         t,
         elapsed: still ? 10 : this.clock - this.actionAt,
         age: (id) => (still ? 10 : this.clock - (this.drops.get(id) ?? 0)),
@@ -165,7 +151,8 @@ export class KitchenScene {
       c.fill()
     }
     const n = pot.parts.length
-    const cell = this.atlas.naturalWidth / 4
+    const atlas = this.art.sprites.food
+    const cell = atlas.naturalWidth / 4
     for (let i = 0; i < n; i++) {
       const id = pot.parts[i],
         tile = pantry.indexOf(id)
@@ -187,7 +174,7 @@ export class KitchenScene {
         c.rotate(piece ? 0.75 * Math.sin(theta) : 0.1 * Math.sin(t * speed + i) + 0.06 * i)
         c.globalAlpha = piece ? 0.62 : 0.96
         c.drawImage(
-          this.atlas,
+          atlas,
           (tile % 4) * cell,
           Math.floor(tile / 4) * cell,
           cell,
@@ -255,7 +242,7 @@ export class KitchenScene {
       c.save()
       c.translate(x, y)
       c.rotate(0.42 - (1 - u) * 0.6)
-      c.drawImage(this.atlas, 2 * cell, 2 * cell, cell, cell, -98, -280, 388, 388)
+      c.drawImage(atlas, 2 * cell, 2 * cell, cell, cell, -98, -280, 388, 388)
       c.restore()
       if (sample > 0.46 && sample < 0.8) {
         const fall = (sample - 0.46) / 0.34

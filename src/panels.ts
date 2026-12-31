@@ -115,7 +115,6 @@ export class Panels {
   fertilizing = false
   kitchen?: Kitchen
   kitchenHelp = false
-  kitchenAttempt = 0
   bookmark?: { key: string; idx: number; tab: number; scroll: number }
   gardenLayout = gardenLayout(innerWidth, innerHeight)
   fromGarden = false
@@ -288,7 +287,11 @@ export class Panels {
     if (this.painted === this.key) {
       const temp = document.createElement('div')
       temp.innerHTML = html
-      morphdom(this.modal, temp, { childrenOnly: true })
+      morphdom(this.modal, temp, {
+        childrenOnly: true,
+        // The image loader owns the live backdrop, including retries.
+        onBeforeElUpdated: (el) => !el.classList.contains('copper'),
+      })
     } else {
       this.modal.innerHTML = html
       this.painted = this.key

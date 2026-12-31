@@ -51,8 +51,7 @@ export function stationInput(root: HTMLElement, trigger: (a: string) => void) {
       if (item) {
         const cursor = item.cloneNode() as HTMLElement
         cursor.classList.add('heldIngredient')
-        if (cursor.classList.contains('garnish'))
-          cursor.style.backgroundImage = getComputedStyle(item).backgroundImage
+        cursor.style.backgroundImage = getComputedStyle(item).backgroundImage
         document.body.append(cursor)
         drag.cursor = cursor
       }

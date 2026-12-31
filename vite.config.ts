@@ -6,6 +6,7 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
+            { name: 'kitchen-previews', test: /[/\\]\.generated[/\\]kitchen\.ts$/ },
             { name: 'city-stories', test: /[/\\]src[/\\]storylines\.json$/ },
             { name: 'recipe-catalog', test: /[/\\]src[/\\]catalog\.json$/ },
             { name: 'restaurant-data', test: /[/\\]src[/\\](?!storylines|catalog)[^/\\]+\.json$/ },

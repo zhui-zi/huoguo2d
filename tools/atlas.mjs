@@ -19,6 +19,41 @@ const sprites = await Promise.all(
 )
 await mkdir(out, { recursive: true })
 const foods = JSON.parse(await readFile('src/catalog.json', 'utf8'))
+const groups = JSON.parse(await readFile('src/groups.json', 'utf8'))
+// Ship small, grid-aligned stand-ins so a trial can start before the large sheets arrive.
+const previewWidths = {
+  board: 336,
+  stove: 336,
+  drinks: 336,
+  dimsum: 336,
+  griddle: 336,
+  food: 288,
+  tools: 240,
+  cuts: 312,
+  garnish: 192,
+  fry: 176,
+  sear: 176,
+  coal: 176,
+  roast: 176,
+}
+const sheets = new Map(Object.entries(previewWidths).map(([name, width]) => ['kitchen/' + name, width]))
+for (const f of foods) {
+  const group = groups[f.group]
+  if (group.type === 2 && group.ingredient !== 1) sheets.set('food' + f.atlas, 192)
+}
+const previews = await Promise.all(
+  Array.from(sheets, async ([name, width]) => {
+    const buffer = await sharp(root + name + '.webp')
+      .resize(width)
+      .webp({ quality: 44, alphaQuality: 48, effort: 4 })
+      .toBuffer()
+    return [name, 'data:image/webp;base64,' + buffer.toString('base64')]
+  }),
+)
+await writeFile(
+  out + '/kitchen.ts',
+  'export const previews:Record<string,string>=' + JSON.stringify(Object.fromEntries(previews)) + '\n',
+)
 for (const f of foods.filter((f) => f.starter)) {
   const atlas = sharp(root + 'food' + f.atlas + '.webp')
   const { width } = await atlas.metadata()

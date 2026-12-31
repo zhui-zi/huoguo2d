@@ -119,7 +119,6 @@ function controls(s: State, pot: Kitchen, matched: boolean) {
 export function kitchenPanel(ui: Panels) {
   const { s } = ui,
     pot = ui.kitchen!
-  const path = ui.kitchenAttempt ? '?retry=' + ui.kitchenAttempt : ''
   const mixing = pot.phase === 'mix'
   const { choices, levels } = mixing ? pot.options(s) : { choices: pot.choices, levels: [] }
   const matched = choices.some((i) => i >= 0)
@@ -144,14 +143,14 @@ export function kitchenPanel(ui: Panels) {
   const help = ui.kitchenHelp
     ? `<div class="potHelp"><article><h2>${k.helpTitle}</h2><p>${words.commonGuide}</p><p>${station === 'stove' ? k.guide : words[station].guide}</p>${pot.free ? `<p>${k.freeGuide}</p>` : pot.ids.length > 1 ? `<p>${research.batchGuide}</p>` : ''}${btn('potHelp', L.ok, 'primary block')}</article></div>`
     : ''
-  return `<section class="panel kitchen" role="dialog" aria-modal="true" aria-label="${title}" data-phase="${pot.phase}" data-station="${station}" style="--stove:url(/art/kitchen/${station}.webp${path});--raw:url(/art/kitchen/food.webp${path});--garnish:url(/art/kitchen/garnish.webp${path})">
+  return `<section class="panel kitchen" role="dialog" aria-modal="true" aria-label="${title}" data-phase="${pot.phase}" data-station="${station}">
     <div class="body" ${help ? 'inert' : ''}>
       <div class="stove">
         <div class="kitchenView">
-          <img class="copper" src="/art/kitchen/${station}.webp${path}" alt="" draggable="false">
+          <img class="copper" alt="" draggable="false">
           <canvas class="broth" width="1152" height="768" aria-hidden="true"></canvas>${workSurface(pot)}
         </div>
-        ${btn('retryStove', k.retryStove, 'retryStove')}<div class="potHeader">${btn('leavePot', svg('ArrowLeft'), 'potBack', false, L.back)}<h1>${title}</h1>${count ? `<span>${count}</span>` : ''}${btn('potHelp', svg('CircleHelp'), 'potInfo', false, L.howToPlay)}</div>
+        ${btn('retryStove', svg('RotateCcw') + L.retry, 'retryStove', false, k.retryStove)}<div class="potHeader">${btn('leavePot', svg('ArrowLeft'), 'potBack', false, L.back)}<h1>${title}</h1>${count ? `<span>${count}</span>` : ''}${btn('potHelp', svg('CircleHelp'), 'potInfo', false, L.howToPlay)}</div>
         <div class="potParts">${parts || `<span class="potIntro">${station === 'stove' ? k.startCue : words[station].cue}</span>`}</div>
       </div>
       <div class="worktop">

@@ -103,7 +103,7 @@ function flush() {
 let gardenKey = ''
 function update() {
   if (ui.key === 'kitchen') {
-    kitchen.show(ui.modal, ui.kitchen!, ui.kitchenAttempt)
+    kitchen.show(ui.modal, ui.kitchen!)
     kitchen.paint(0)
   } else kitchen.clear()
   if (ui.key === 'garden') {
@@ -610,7 +610,7 @@ function action(cmd: string) {
       if (ui.kitchen?.station === 'stove') ui.kitchen.slow = !ui.kitchen.slow
       break
     case 'retryStove':
-      ui.kitchenAttempt++
+      kitchen.art.retry()
       break
     case 'holdPot':
       ui.kitchen?.hold()
@@ -792,6 +792,7 @@ function trigger(cmd: string) {
 }
 gardenInput(ui.modal, trigger)
 stationInput(ui.modal, trigger)
+window.addEventListener('online', () => kitchen.art.retry())
 document.addEventListener('click', (e) => {
   const node = e.target as HTMLElement
   if (node === ui.modal) {

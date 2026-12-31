@@ -11,6 +11,7 @@ export const stationImages = () => ({
   meal: new Image(),
 })
 type Art = ReturnType<typeof stationImages>
+export type Layer = keyof Art | 'backdrop'
 type Context = CanvasRenderingContext2D
 type Frame = { c: Context; pot: Kitchen; art: Art; t: number; elapsed: number; age: (id: number) => number }
 const tau = 2 * Math.PI
@@ -21,18 +22,21 @@ function sample(pot: Kitchen) {
   return pot.choices[pot.style] ?? -1
 }
 
-export function usedImages(art: Art, pot: Kitchen) {
-  const assets: [HTMLImageElement, string][] = [[art.food, 'kitchen/food']]
+export function usedImages(pot: Kitchen) {
+  const assets = new Map<Layer, string>([
+    ['backdrop', 'kitchen/' + pot.station],
+    ['food', 'kitchen/food'],
+  ])
   if (pot.station === 'stove') return assets
-  assets.push([art.tools, 'kitchen/tools'])
-  if (pot.station === 'drinks') assets.push([art.garnish, 'kitchen/garnish'])
-  if (pot.station === 'board') assets.push([art.cuts, 'kitchen/cuts'])
+  if (pot.station === 'drinks') assets.set('garnish', 'kitchen/garnish')
+  if (pot.station === 'board') assets.set('cuts', 'kitchen/cuts')
+  assets.set('tools', 'kitchen/tools')
   const id = sample(pot)
-  if (pot.station === 'dimsum' && id >= 0) assets.push([art.meal, 'food' + foods[id].atlas])
+  if (pot.station === 'dimsum' && id >= 0) assets.set('meal', 'food' + foods[id].atlas)
   if (pot.station === 'griddle' && id >= 0) {
     const f = foods[id]
     const sheet = (f.group === 12 ? ['fry', 'sear'] : ['coal', 'roast'])[Math.floor(f.tile / 16)]
-    assets.push([art.meal, 'kitchen/' + sheet])
+    assets.set('meal', 'kitchen/' + sheet)
   }
   return assets
 }

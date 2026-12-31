@@ -89,7 +89,7 @@ export const img = (n: string, i: number | string = '', c = '') =>
 export const icon = (i: number, c = 'mini') => img('icons', i, c)
 export const actor = (i: number, c = 'avatar') => img('actors', i, c)
 export const dish = (id: number, c = 'plate') =>
-  `<span class="food ${c}" style="background-image:url(/art/food${foods[id].atlas}.webp);background-position:${((foods[id].tile % 8) / 7) * 100}% ${(Math.floor(foods[id].tile / 8) / 3) * 100}%"></span>`
+  `<span class="food ${c}" style="background-image:var(--food${foods[id].atlas},url(/art/food${foods[id].atlas}.webp));background-position:${((foods[id].tile % 8) / 7) * 100}% ${(Math.floor(foods[id].tile / 8) / 3) * 100}%"></span>`
 export const item = (id: number, c = 'mini') =>
   id < 6 ? icon([12, 13, 14, 15, 16, 10][id], c) : dish([192, 320, 0, 352, 544, 576, 288, 512][id - 6], c)
 export const coin = (n: number) =>
