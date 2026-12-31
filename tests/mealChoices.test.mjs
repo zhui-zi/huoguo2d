@@ -19,8 +19,11 @@ test('Every unlocked category rotates without losing a recipe or rerolling on se
       const first = mealChoices(s, pool, taste, 82, 0)
       const next = mealChoices(s, pool, taste, 82, 1)
       assert.equal(first.canRotate, true)
-      assert.equal(first.choices[0].taste, taste)
-      assert.equal(next.choices[0].taste, taste)
+      for (const batch of [first, next]) {
+        assert.ok(batch.choices.slice(0, 5).every((f) => f.taste === taste))
+        assert.notEqual(batch.choices[5].taste, taste)
+        if (type === 1) assert.equal(page(batch).filter((f) => f.taste === taste).length, 12)
+      }
       assert.ok(page(first).every((f) => !page(next).includes(f)))
       assert.deepEqual(new Set(first.choices), new Set(pool))
       assert.equal(next.choices.length, pool.length)
@@ -61,9 +64,10 @@ test('Recent dishes move down even with a single taste filter, and less sold dis
     const { choices } = mealChoices(s, pool, 0, 3, 0)
     assert.deepEqual(new Set(choices.slice(-24)), new Set(served))
   }
-  // If the whole category was served recently, show the oldest dishes first.
+  // Taste takes priority over recency. Break a tie with the older order.
   s.recentOrders = [[0], [32], [0]]
-  assert.deepEqual(ids(mealChoices(s, [foods[0], foods[32]], 1, 7, 0).choices), [32, 0])
+  assert.deepEqual(ids(mealChoices(s, [foods[0], foods[32]], 1, 7, 0).choices), [0, 32])
+  assert.deepEqual(ids(mealChoices(s, [foods[0], foods[32]], 2, 7, 0).choices), [32, 0])
   s.recentOrders = []
   const group = mains.filter((f) => f.group === mains[0].group)
   for (const f of group.slice(0, 16)) s.sold[f.id] = 200

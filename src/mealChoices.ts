@@ -11,11 +11,13 @@ function rotate(items: Food[], distance: number) {
   return items.slice(start).concat(items.slice(0, start))
 }
 
-function mix(a: Food[], b: Food[]) {
-  const result: Food[] = []
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    if (a[i]) result.push(a[i])
-    if (b[i]) result.push(b[i])
+// Lead with five matches, then alternate a new flavor with the guest's preference.
+const lead = 5
+function mix(liked: Food[], other: Food[]) {
+  const result = liked.slice(0, lead)
+  for (let i = 0; i < Math.max(liked.length - lead, other.length); i++) {
+    if (other[i]) result.push(other[i])
+    if (liked[i + lead]) result.push(liked[i + lead])
   }
   return result
 }
@@ -55,23 +57,21 @@ export function mealChoices(
   })
   spread.sort((a, b) => a.recent - b.recent || a.index - b.index)
   const liked: Food[] = [],
-    other: Food[] = [],
-    previous: Food[] = []
-  for (const { f, recent } of spread) {
-    if (recent && !batch) previous.push(f)
-    else if (f.taste === taste) liked.push(f)
-    else other.push(f)
-  }
+    other: Food[] = []
+  for (const { f } of spread) (f.taste === taste ? liked : other).push(f)
   const slots = mealPageSize - pinned.length
-  const canRotate = ranked.length > 1
+  const canRotate = liked.length > 1 || other.length > 1
   if (liked.length + other.length <= slots) {
-    const step = Math.max(1, Math.floor(ranked.length / 2))
-    return { choices: pinned.concat(rotate(mix(liked, other), batch * step), previous), canRotate }
+    const turn = (items: Food[]) => rotate(items, batch * Math.floor(items.length / 2))
+    return { choices: pinned.concat(mix(turn(liked), turn(other))), canRotate }
   }
-  // Rotate both queues so another batch still offers taste matches and unfamiliar dishes.
-  const take = Math.max(slots - other.length, Math.min(Math.ceil(slots / 2), Math.ceil(liked.length / 2)))
+  // Save enough matches for the next refresh when a flavor is scarce.
+  const quota = Math.min(Math.ceil((2 * slots) / 3), Math.max(lead, Math.floor(liked.length / 2)))
+  const take = Math.max(slots - other.length, Math.min(liked.length, quota))
   const a = rotate(liked, batch * take),
     b = rotate(other, batch * (slots - take))
   const first = mix(a.slice(0, take), b.slice(0, slots - take))
-  return { choices: pinned.concat(first, mix(a.slice(take), b.slice(slots - take)), previous), canRotate }
+  const rest = mix(a.slice(take), b.slice(slots - take))
+  if (!batch && recent.size) rest.sort((a, b) => (recent.get(a.id) ?? 0) - (recent.get(b.id) ?? 0))
+  return { choices: pinned.concat(first, rest), canRotate }
 }

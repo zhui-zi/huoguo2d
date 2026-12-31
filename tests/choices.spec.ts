@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { foods } from '../src/data.ts'
+import { foods, guestTaste } from '../src/data.ts'
 import { Game } from '../src/game.ts'
 import { mealPageSize } from '../src/mealChoices.ts'
 import { open, state, control, tap } from './seeded.ts'
@@ -21,7 +21,7 @@ async function fullMenu(page: Page) {
   })
 }
 
-test('The next table after a local visit sees a different diner and the older of two broths first', async ({
+test('The next table sees a different diner and their preferred broth first even on a starter menu', async ({
   page,
 }) => {
   await open(page, (s) => {
@@ -39,7 +39,7 @@ test('The next table after a local visit sees a different diner and the older of
   const saved = await state(page)
   expect(saved.tables[0].guest).not.toBe(saved.review!.guest)
   await tap(page, 'table:0')
-  expect(await shown(page)).toEqual([32, 0])
+  expect(foods[(await shown(page))[0]].taste).toBe(guestTaste[saved.tables[0].guest])
   await expect(page.locator('.rotateDishes')).toHaveCount(0)
 })
 
@@ -53,11 +53,15 @@ test('Rotating a full menu is free, retains the tray and stays local to one tabl
   await tap(page, 'dish:' + soup[0])
   const first = await shown(page)
   expect(first).toHaveLength(mealPageSize)
+  await expect(page.locator('.choiceDish.match')).toHaveCount(12)
+  expect(first.slice(0, 5).every((id) => foods[id].taste === guestTaste[0])).toBe(true)
   await tap(page, 'dish:' + first[0])
   expect(await shown(page)).toEqual(first)
   const before = await state(page)
   await tap(page, 'rotateDishes:1')
   const second = await shown(page)
+  await expect(page.locator('.choiceDish.match')).toHaveCount(12)
+  expect(second.slice(0, 5).every((id) => foods[id].taste === guestTaste[0])).toBe(true)
   expect(second.every((id) => !first.includes(id))).toBe(true)
   await expect(page.locator('.trayDish')).toHaveCount(2)
   expect(await state(page)).toEqual(before)

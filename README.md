@@ -6,7 +6,7 @@ A Chinese-language restaurant simulation built with TypeScript and PixiJS. Start
 
 Returning diners rotate through 16 additional outfits. Twelve companions can share a table. The queue favors distinct guests and reserves every fifth arrival for the local story.
 
-Each table gets its own menu order. Story requests and featured dishes come first. Recommendations mix taste matches with less frequently ordered dishes and move the last four paid orders down the list. Categories with more than eight recipes support free batch changes. Filters, prices and selected dishes stay intact. The recipe catalog keeps its original order.
+Each table gets its own menu order. Story requests and featured dishes come first. With enough choices, five of the first six recommendations match the guest's taste. Within each flavor, dishes from the last four paid orders move down the list. Categories with more than eight recipes support free batch changes. Filters, prices and selected dishes stay intact. The recipe catalog keeps its original order.
 
 Recipe research opens after three tables. Choose a recipe, queue up to ten trials in filter order, or discover dishes by mixing ingredients in the test kitchen. Tap or drag in the main ingredient, then match the target strength with one or two distinct sides. Free trials stay in the selected category.
 
