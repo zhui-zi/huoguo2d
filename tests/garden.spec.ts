@@ -6,7 +6,9 @@ test('Garden art can be retried without losing active crops or leaving the shop 
   page,
 }) => {
   let blocked = true
-  await page.route('**/art/garden/tall.webp', (route) => (blocked ? route.abort() : route.continue()))
+  await page.route(/\/garden[/-]tall(?:-[\w-]+)?\.webp/, (route) =>
+    blocked ? route.abort() : route.continue(),
+  )
   await open(page, (s) => {
     s.plots[0] = { crop: 1, until: start + 60000, watered: false }
   })
@@ -22,6 +24,20 @@ test('Garden art can be retried without losing active crops or leaving the shop 
   await expect(page.locator('#game')).toHaveAttribute('data-garden', 'ready')
   await expect(control(page, 'water:0')).toBeEnabled()
   expect((await state(page)).plots).toEqual(before.plots)
+})
+
+test('A failed crop thumbnail sheet also recovers the seed bar from the original', async ({ page }) => {
+  await page.route(/\/garden-crops(?:-[\w-]+)?\.webp/, (route) => route.abort())
+  await open(page)
+  await tap(page, 'garden')
+  await expect(page.locator('#game')).toHaveAttribute('data-garden', 'ready')
+  await expect(control(page, 'crop:1').locator('.cropIcon')).toHaveCSS(
+    'background-image',
+    /\/art\/garden\/crops\.webp/,
+  )
+  await tap(page, 'crop:1')
+  await tap(page, 'plant:0')
+  expect((await state(page)).plots[0].crop).toBe(1)
 })
 
 async function center(page: Page, action: string) {

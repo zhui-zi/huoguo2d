@@ -6,7 +6,7 @@ for (const offline of [false, true]) {
     'A returning guest keeps the same order and portrait ' +
       (offline ? 'without extra art' : 'across reloads'),
     async ({ page }) => {
-      if (offline) await page.route('**/art/wardrobe.webp*', (route) => route.abort())
+      if (offline) await page.route('**/wardrobe*.webp*', (route) => route.abort())
       await open(page, (s) => {
         s.patrons[0] = 1
         s.queue = [0]
@@ -23,8 +23,8 @@ for (const offline of [false, true]) {
           .poll(() => portrait.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
           .toBeGreaterThan(0)
       } else {
-        await expect(portrait).toHaveCSS('background-image', /wardrobe\.webp/)
-        await expect(portrait).toHaveCSS('background-position', /57\.14\d*% 20%/)
+        await expect(portrait).toHaveCSS('background-image', /wardrobe12(?:-[\w-]+)?\.webp/)
+        await expect(portrait).toHaveCSS('background-size', '300% 100%')
         await expect(portrait.locator('img')).toBeHidden()
       }
       await tap(page, 'dish:0')

@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#154c40" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="/icon-96.png" />
+    <link rel="preload" href="/icon-192.png" as="image" fetchpriority="high" />
+    <link rel="preload" href="/.generated/opening.webp" as="image" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta
@@ -24,7 +26,10 @@
     </main>
     <div id="modal" hidden></div>
     <div id="toast" role="status"></div>
-    <div id="loading"><img src="/icon-192.png" alt="" /><strong>猫巷暖火锅</strong><span>加载中…</span></div>
+    <div id="loading">
+      <img src="/icon-192.png" width="130" height="130" alt="" /><strong>猫巷暖火锅</strong
+      ><span>加载中…</span>
+    </div>
     <input type="file" id="import" hidden accept=".json,application/json" />
     <script type="module" src="/src/main.ts"></script>
   </body>

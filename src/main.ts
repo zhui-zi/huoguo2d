@@ -19,7 +19,7 @@ import kitchenText from './kitchen.json' with { type: 'json' }
 import orchard from './orchard.json' with { type: 'json' }
 import { GardenScene } from './gardenScene.ts'
 import { gardenLayout } from './gardenLayout.ts'
-import { crops, gardenAt, unlockedCrop } from './garden.ts'
+import { crops, unlockedCrop } from './garden.ts'
 import { gardenInput } from './gardenInput.ts'
 import { refreshGarden } from './gardenPanel.ts'
 import { O } from './furnish.ts'
@@ -101,6 +101,7 @@ function flush() {
 }
 let gardenKey = ''
 function update() {
+  if (ui.key === 'menu' && game.s.totals.served >= 3) kitchen.art.prepare()
   if (ui.key === 'kitchen') {
     kitchen.show(ui.modal, ui.kitchen!)
     kitchen.paint(0)
@@ -931,7 +932,6 @@ async function start() {
     scene.resize()
     ui.gardenLayout = gardenLayout(scene.w, scene.viewport)
     if (ui.key === 'garden') ui.render()
-    else if (game.s.totals.served >= gardenAt) void garden.prepare(ui.gardenLayout.key).catch(() => {})
     document.documentElement.style.setProperty('--u', String(scene.u))
     host.classList.toggle('tall', scene.portrait)
     host.classList.toggle('phone', scene.phone)

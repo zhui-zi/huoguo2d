@@ -142,10 +142,10 @@
   flex: none;
   width: 1.65em;
   height: 1.65em;
-  background: url(/art/garden/crops.webp) 0 0 / 300% 300% no-repeat;
+  background: var(--garden-crops, url(../.generated/garden-crops.webp)) 0 0 / 300% 300% no-repeat;
 }
 .gardenTool {
-  background: url(/art/garden/tools.webp) 0 0 / 200% 200% no-repeat;
+  background: var(--garden-tools, url(../.generated/garden-tools.webp)) 0 0 / 200% 200% no-repeat;
 }
 .gardenTool.basket {
   background-position: 0 100%;
@@ -567,13 +567,13 @@
   height: 6.8em;
 }
 .cropIcon.sheet1 {
-  background-image: url(/art/garden/field.webp);
+  background-image: var(--garden-field, url(../.generated/garden-field.webp));
 }
 .cropIcon.sheet2 {
-  background-image: url(/art/garden/orchard.webp);
+  background-image: var(--garden-orchard, url(../.generated/garden-orchard.webp));
 }
 .gardenTool:is(.fishTrap, .fullTrap, .ledger, .fertilizer) {
-  background-image: url(/art/garden/basket.webp);
+  background-image: var(--garden-basket, url(../.generated/garden-basket.webp));
 }
 .gardenTool.fullTrap {
   background-position: 100% 0;

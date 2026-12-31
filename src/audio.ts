@@ -87,7 +87,10 @@ export class GameAudio {
     const start = async () => {
       let buffer = this.buffers.get(clip)
       if (!buffer) {
-        const response = await fetch('/' + clip + '.mp3', { signal: voice.request.signal })
+        const response = await fetch('/' + clip + '.mp3', {
+          signal: voice.request.signal,
+          priority: clip === 'music' ? 'low' : 'auto',
+        })
         if (!response.ok) throw Error(response.statusText)
         buffer = await ctx.decodeAudioData(await response.arrayBuffer())
         // Decoding can finish after a mute, page hide, or a replacement effect.

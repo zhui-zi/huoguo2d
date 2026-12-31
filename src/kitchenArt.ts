@@ -1,4 +1,4 @@
-import { previews } from '../.generated/kitchen.ts'
+import { previews as fallback } from '../.generated/fallback.ts'
 import type { Kitchen } from './kitchen.ts'
 import { stationImages, usedImages, type Layer } from './stationScene.ts'
 
@@ -15,10 +15,31 @@ export class KitchenArt {
   readonly sprites = stationImages()
   private active = new Map<Layer, Asset>()
   private root?: HTMLElement
+  private previews = fallback
+  private warming?: Promise<void>
   private attempt = 0
   constructor(private repaint: () => void) {}
 
+  prepare() {
+    this.warming ??= import('../.generated/kitchen.ts')
+      .then(({ previews }) => {
+        this.previews = previews
+        for (const asset of this.active.values()) {
+          if (asset.full.naturalWidth) continue
+          const image = new Image()
+          image.onload = () => {
+            if (asset.full.naturalWidth || this.active.get(asset.layer) !== asset) return
+            asset.preview = image
+            this.display(asset, image)
+          }
+          image.src = previews[asset.file]
+        }
+      })
+      .catch(() => {})
+  }
+
   show(root: HTMLElement, pot: Kitchen) {
+    this.prepare()
     this.root = root
     const files = usedImages(pot)
     const backdrop = root.querySelector<HTMLImageElement>('.copper')!
@@ -33,7 +54,7 @@ export class KitchenArt {
       const asset = { layer, file, preview, full, failed: false }
       this.active.set(layer, asset)
       preview.onload = this.repaint
-      preview.src = previews[file]
+      preview.src = this.previews[file]
       this.display(asset, preview)
       this.load(asset)
     }

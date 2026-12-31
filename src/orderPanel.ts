@@ -3,22 +3,15 @@ import { O } from './furnish.ts'
 import { foods, guestTaste, L, types, W, X, groups } from './data.ts'
 import { combo, S } from './chain.ts'
 import { mealChoices, mealPageSize } from './mealChoices.ts'
-import { mealIcons } from '../.generated/meals.ts'
 import { price, needs, total } from './game.ts'
 import { dining as A, dishCount, isReady } from './orders.ts'
-import { portrait, btn, chip, coin, item, P, row, svg, hint } from './ui.ts'
+import { portrait, btn, chip, coin, dish, item, P, row, svg, hint } from './ui.ts'
 import type { Panels } from './panels.ts'
 import { dipRow } from './counterPanel.ts'
 
 const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 const opts = (a: string[], v: number) =>
   a.map((n, i) => (n ? `<option value="${i}" ${i === v ? 'selected' : ''}>${n}</option>` : '')).join('')
-
-function mealIcon(id: number, size = 'plate') {
-  const { atlas, tile } = foods[id]
-  const url = mealIcons[atlas * 8 + Math.floor(tile / 4)]
-  return `<span class="food ${size}" style="background-image:url(${url});background-size:400% 100%;background-position:${((tile % 4) / 3) * 100}% 0"></span>`
-}
 
 function selection(ui: Panels, type: number, taste: number, job: boolean) {
   const { s, idx, pickIndex } = ui
@@ -62,7 +55,7 @@ function selection(ui: Panels, type: number, taste: number, job: boolean) {
       const label = chosen ? svg('Check') : task?.dish === f.id ? Q.focus : featured ? S.special : ''
       return btn(
         (job ? 'choose:' : 'dish:') + f.id,
-        mealIcon(f.id) +
+        dish(f.id) +
           `<b>${f.name}</b><small>${L.tastes[f.taste]}${match ? ' +5' : ''} ${coin(price(s, f.id))}</small>` +
           (label ? '<span class="tick">' + label + '</span>' : ''),
         'card choiceDish' + (match ? ' match' : '') + (chosen ? ' selected' : ''),
@@ -116,7 +109,7 @@ export function orderPanel(ui: Panels) {
     .map((id) =>
       btn(
         'dish:' + id,
-        mealIcon(id, 'thumb') + '<span>×</span>',
+        dish(id, 'thumb') + '<span>×</span>',
         'trayDish',
         false,
         A.clear + ' ' + foods[id].name,

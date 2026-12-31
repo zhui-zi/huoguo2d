@@ -297,6 +297,33 @@ test('Every station keeps its backdrop and ingredients when full-size images can
   expect((await state(page)).notebook).toHaveLength(0)
 })
 
+test('A trial works from embedded art if both preview and full-size downloads fail', async ({ page }) => {
+  let failed = false
+  await page.route(/\/(?:assets\/kitchen-previews-[\w-]+\.js|\.generated\/kitchen\.ts)/, (route) => {
+    failed = true
+    return route.abort()
+  })
+  await page.route('**/art/kitchen/*', (route) => route.abort())
+  await menu(page)
+  await enter(page, 129, false)
+  await expect(control(page, 'retryStove')).toBeVisible()
+  expect(failed).toBe(true)
+  const size = await page.locator('.kitchenView').evaluate(async (el) => {
+    const image = new Image()
+    image.src = getComputedStyle(el).backgroundImage.slice(5, -2)
+    await image.decode()
+    return [image.naturalWidth, image.naturalHeight]
+  })
+  expect(size).toEqual([168, 112])
+  await expect.poll(() => visibleFood(page)).toBeGreaterThan(500)
+  await tap(page, 'firePot')
+  await tap(page, 'method:' + finishStage(129))
+  await tap(page, 'step:0')
+  await expect.poll(() => visibleFood(page)).toBeGreaterThan(100)
+  await tap(page, 'leavePot')
+  expect((await state(page)).notebook).toHaveLength(0)
+})
+
 test('Delayed art and a transient error recover in place without restarting on each tap', async ({
   page,
 }) => {

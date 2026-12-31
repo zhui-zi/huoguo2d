@@ -44,6 +44,8 @@ npm run dev
 
 The development and build commands pack the restaurant sprites into `.generated/`. The client uses WebGL and supports touch and pointer input in either orientation. Run `npm run build` to type-check and build `dist/`. Serve that directory at the origin root over HTTPS.
 
+Startup loads the current room and visible guests. Each outfit and companion has a separate sheet. The garden loads on entry. Small displays use thumbnails, and high-resolution backgrounds replace room previews in place. The kitchen includes a compact fallback for every station and ingredient sheet.
+
 ```sh
 npm test
 python -B -m unittest discover -s server -v

@@ -1,4 +1,5 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js'
+import { garden } from '../.generated/garden.ts'
 import { art, clamp } from './data.ts'
 import type { State } from './game.ts'
 import { crops, growth, weather } from './garden.ts'
@@ -66,7 +67,17 @@ export class GardenScene {
 
   prepare(key: GardenLayout['key']) {
     if (!this.loading.has(key)) {
-      const load = (name: string) => Assets.load<Texture>(art('garden/' + name))
+      const original = (name: string) => Assets.load<Texture>(art('garden/' + name))
+      const load = (name: string) =>
+        Assets.load<Texture>(garden[name]).catch(async () => {
+          const full = await original(name)
+          if (name !== key)
+            document.documentElement.style.setProperty(
+              '--garden-' + name,
+              'url(' + art('garden/' + name) + ')',
+            )
+          return full
+        })
       const job = Promise.all([
         load(key),
         load('crops'),
@@ -79,6 +90,17 @@ export class GardenScene {
           for (const sheet of [crops, tools, background, field, orchard, basket])
             sheet.source.autoGenerateMipmaps = true
           this.backgrounds.set(key, background)
+          if (
+            Math.max(background.width, background.height) <= 960 &&
+            Math.max(innerWidth, innerHeight) * devicePixelRatio >
+              Math.max(background.width, background.height)
+          )
+            void original(key)
+              .then((full) => {
+                full.source.autoGenerateMipmaps = true
+                this.backgrounds.set(key, full)
+              })
+              .catch(() => {})
           if (!this.crops.length) {
             this.crops = [crops, field, orchard].flatMap((sheet) => tiles(sheet, 3))
             this.props = [...tiles(tools, 2), ...tiles(basket, 2)]

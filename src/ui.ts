@@ -1,5 +1,7 @@
 import { nextStory, Q } from './quests.ts'
 import { wardrobeTile } from './diners.ts'
+import { mealIcons } from '../.generated/meals.ts'
+import { thumbnails } from '../.generated/thumbnails.ts'
 import { gardenAt, readyTrap } from './garden.ts'
 import { D, opensAt, restock } from './condiments.ts'
 import service from './service.json' with { type: 'json' }
@@ -85,17 +87,25 @@ const marks: Partial<Record<keyof typeof symbols, string>> = {}
 export function svg(k: keyof typeof symbols) {
   return (marks[k] ??= createElement(symbols[k]).outerHTML)
 }
-export const img = (n: string, i: number | string = '', c = '') =>
-  `<img class="${c}" src="${art(n, i)}" alt="" draggable="false">`
+export function img(n: string, i: number | string = '', c = '') {
+  const small = c !== 'giant' && c !== 'bust' && thumbnails[n + i]
+  return `<img class="${c}" src="${small || art(n, i)}" alt="" draggable="false">`
+}
 export const icon = (i: number, c = 'mini') => img('icons', i, c)
 export const actor = (i: number, c = 'avatar') => img('actors', i, c)
 export function portrait(guest: number, outfit?: number) {
   const tile = wardrobeTile(guest, outfit)
   if (tile < 0) return actor(guest + 4)
-  return `<span class="avatar guestLook" style="background-position:${((tile % 8) / 7) * 100}% ${Math.floor(tile / 8) * 20}%">${actor(guest + 4, '')}</span>`
+  return `<span class="avatar guestLook" style="background-image:var(--wardrobe${tile},none);--base:var(--wardrobe${tile}-base,visible)">${actor(guest + 4, '')}</span>`
 }
-export const dish = (id: number, c = 'plate') =>
+export const detailedDish = (id: number, c = 'plate') =>
   `<span class="food ${c}" style="background-image:var(--food${foods[id].atlas},url(/art/food${foods[id].atlas}.webp));background-position:${((foods[id].tile % 8) / 7) * 100}% ${(Math.floor(foods[id].tile / 8) / 3) * 100}%"></span>`
+export function dish(id: number, size = 'plate') {
+  if (size === 'giant') return detailedDish(id, size)
+  const { atlas, tile } = foods[id]
+  const url = mealIcons[atlas * 8 + Math.floor(tile / 4)]
+  return `<span class="food ${size}" style="background-image:url(${url});background-size:400% 100%;background-position:${((tile % 4) / 3) * 100}% 0"></span>`
+}
 export const item = (id: number, c = 'mini') =>
   id < 6 ? icon([12, 13, 14, 15, 16, 10][id], c) : dish([192, 320, 0, 352, 544, 576, 288, 512][id - 6], c)
 export const coin = (n: number) =>

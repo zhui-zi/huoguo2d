@@ -1,10 +1,10 @@
 import { zone } from './furnish.ts'
 import { opensAt } from './condiments.ts'
 import { positions as tray, dipPlate, settle, type Plate } from './tabletop.ts'
-import { atlas } from '../.generated/atlas.ts'
-import { Application, Assets, Rectangle, Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { art, clamp, foods } from './data.ts'
-import { companion, companionCount, waitingOutfit, wardrobeTile } from './diners.ts'
+import { SceneArt, roomKey } from './sceneArt.ts'
+import { Application, Rectangle, Container, Graphics, Sprite, Texture } from 'pixi.js'
+import { clamp, foods } from './data.ts'
+import { companion, waitingOutfit, wardrobeTile } from './diners.ts'
 import type { State, Event, Table } from './game.ts'
 
 type Point = { x: number; y: number }
@@ -38,10 +38,10 @@ export class Scene {
   first = 0
   step = 0
   offset = 0
-  requested = new Set<number>()
   shades = new Map<number, Graphics>()
   rims = new Map<number, Graphics>()
-  text: Record<string, Texture> = {}
+  private images = new SceneArt()
+  readonly text = this.images.text
   w = 0
   h = 0
   u = 1
@@ -53,128 +53,33 @@ export class Scene {
   spark = new Graphics()
   theme = -1
   constructor(public host: HTMLElement) {}
-  private packs = new Map<number, Promise<void>>()
-  private lastLocations?: State['locations']
-  private lastSize = 0
-  private nextPortraitLoad = 0
-  private loadPortraits() {
-    this.nextPortraitLoad = Infinity
-    for (const [name, cols, rows] of [
-      ['wardrobe', 8, 6],
-      ['companions', 6, 4],
-    ] as const) {
-      if (this.text[name + 0]) continue
-      void Assets.load<Texture>(art(name))
-        .then((sheet) => {
-          this.sliceTiles(sheet, name, cols, rows)
-          if (name === 'wardrobe') document.documentElement.classList.add('hasWardrobe')
-        })
-        .catch(() => (this.nextPortraitLoad = this.clock + 15))
-    }
-  }
-  private async loadGuests(s: State) {
-    this.lastLocations = s.locations
-    this.lastSize = s.locations.length
-    const needed = new Set([0])
-    for (const l of s.locations) needed.add(Math.floor(l.cityId / 12))
-    s.patrons.forEach((n, i) => {
-      if (n > 0) needed.add(Math.floor(i / 12))
-    })
-    for (const id of [...s.queue, ...s.tables.map((t) => t.guest)])
-      if (id >= 0) needed.add(Math.floor(id / 12))
-    await Promise.all(
-      [...needed].map((pack) => {
-        if (!this.packs.has(pack)) {
-          const pages = atlas.filter((page) => page.pack === pack)
-          this.packs.set(
-            pack,
-            Promise.all(
-              pages.map(async (page) => {
-                const texture = await Assets.load<Texture>(page.url)
-                for (const [key, [x, y, width, height]] of Object.entries(page.rects)) {
-                  this.text[key] = new Texture({
-                    source: texture.source,
-                    frame: new Rectangle(x, y, width, height),
-                  })
-                }
-              }),
-            )
-              .then(() => {})
-              .catch((error) => {
-                this.packs.delete(pack)
-                throw error
-              }),
-          )
-        }
-        return this.packs.get(pack)
-      }),
-    )
-  }
   async start(s: State) {
     const root = this.app
-    await root.init({
-      background: 0xd98949,
-      autoDensity: true,
-      resolution: Math.min(2, devicePixelRatio || 1),
-      width: innerWidth,
-      height: innerHeight,
-      antialias: true,
-    })
+    this.count = s.tables.length
+    this.theme = s.theme
+    const initial = roomKey(
+      this.host.clientWidth / this.host.parentElement!.clientHeight < 1.05,
+      this.count,
+      this.theme,
+    )
+    await Promise.all([
+      root.init({
+        background: 0xd98949,
+        autoDensity: true,
+        resolution: Math.min(2, devicePixelRatio || 1),
+        width: innerWidth,
+        height: innerHeight,
+        antialias: true,
+      }),
+      this.images.background(initial),
+      this.images.opening(s),
+    ])
     this.host.prepend(root.canvas)
     root.stage.addChild(this.room, this.planks, this.rug, this.floor, this.fx, this.sky)
     this.floor.sortableChildren = true
     this.fx.addChild(this.steam)
     this.sky.addChild(this.spark)
-    const files = ['room', 'portrait', 'littleTall', 'littleWide', 'icons7', 'icons8', 'icons9', 'spices']
-    await Promise.all([
-      this.loadGuests(s),
-      ...files.map(async (k) => (this.text[k] = await Assets.load(art(k)))),
-    ])
-    this.sliceTiles(this.text.spices, 'spice', 6, 4)
     this.resize()
-  }
-  private sliceTiles(tex: Texture, key: string, cols: number, rows: number) {
-    const w = tex.width / cols,
-      h = tex.height / rows
-    for (let i = 0; i < cols * rows; i++) {
-      this.text[key + i] = new Texture({
-        source: tex.source,
-        frame: new Rectangle((i % cols) * w, Math.floor(i / cols) * h, w, h),
-      })
-    }
-  }
-  private async foodSheet(index: number, fullSize: boolean) {
-    const url = art('food', index)
-    if (fullSize) return Assets.load<Texture>(url)
-    // Table plates are small. Keep the detailed catalog art out of GPU memory.
-    const image = new Image()
-    image.src = url
-    await image.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = 576
-    canvas.height = 288
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return Assets.load<Texture>(url)
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-    return Texture.from(canvas, true)
-  }
-  private foodKey(id: number) {
-    const food = foods[id],
-      atlas = food.atlas,
-      key = 'plate' + atlas + ':'
-    if (this.text[key + food.tile]) return key + food.tile
-    if (this.text['dish' + id]) return 'dish' + id
-    if (!this.requested.has(atlas)) {
-      this.requested.add(atlas)
-      void this.foodSheet(atlas, food.type === 0)
-        .then((v) => this.sliceTiles(v, key, 8, 4))
-        .catch(() => setTimeout(() => this.requested.delete(atlas), 30000))
-    }
-    return (
-      'dish' +
-      (foods.find((f) => f.starter && f.group === food.group) ??
-        foods.find((f) => f.starter && f.type === food.type))!.id
-    )
   }
   resize() {
     this.w = this.host.clientWidth
@@ -217,31 +122,46 @@ export class Scene {
     const h = this.h
     this.host.style.height = h + 'px'
     this.app.renderer.resize(w, h)
-    const key = this.portrait ? 'portrait' : 'room'
-    const textureKey =
-      this.count === 2
-        ? this.portrait
-          ? 'littleTall'
-          : 'littleWide'
-        : this.text[key + this.theme]
-          ? key + this.theme
-          : key
-    const base = this.text[textureKey]
-    if (!this.slices.has(textureKey)) {
-      const height = Math.floor(
-        base.height * (this.count === 2 ? (this.portrait ? 0.35 : 0.414) : this.portrait ? 0.257 : 0.408),
-      )
-      const cut = (y: number, h: number) =>
-        new Texture({ source: base.source, frame: new Rectangle(0, y, base.width, h) })
-      this.slices.set(textureKey, [cut(0, height), cut(height, base.height - height)])
-    }
-    ;[this.room.texture, this.planks.texture] = this.slices.get(textureKey)!
-    this.room.width = w
-    this.room.height = this.wall
-    this.planks.width = w
-    this.planks.height = h - this.wall + 1
-    this.planks.y = this.wall - 1
     this.trips = []
+    this.backdrop()
+  }
+  private backdrop() {
+    const key = roomKey(this.portrait, this.count, this.theme)
+    const current = () => key === roomKey(this.portrait, this.count, this.theme)
+    const base = this.text[key]
+    if (!base) {
+      // Keep the previous room on screen while rotating or expanding.
+      void this.images
+        .background(key)
+        .then(() => {
+          if (current()) this.backdrop()
+        })
+        .catch(() => {
+          window.setTimeout(() => {
+            if (current()) this.backdrop()
+          }, 15000)
+        })
+    } else {
+      if (!this.slices.has(key)) {
+        const height = Math.floor(
+          base.height * (this.count === 2 ? (this.portrait ? 0.35 : 0.414) : this.portrait ? 0.257 : 0.408),
+        )
+        const cut = (y: number, h: number) =>
+          new Texture({ source: base.source, frame: new Rectangle(0, y, base.width, h) })
+        this.slices.set(key, [cut(0, height), cut(height, base.height - height)])
+      }
+      ;[this.room.texture, this.planks.texture] = this.slices.get(key)!
+      if (Math.max(this.w, this.h) * this.app.renderer.resolution > 960)
+        this.images.sharpen(key, () => {
+          this.slices.delete(key)
+          if (current()) this.backdrop()
+        })
+    }
+    this.room.width = this.w
+    this.room.height = this.wall
+    this.planks.width = this.w
+    this.planks.height = this.h - this.wall + 1
+    this.planks.y = this.wall - 1
   }
   get door() {
     return {
@@ -333,8 +253,11 @@ export class Scene {
       this.floor.addChild(obj)
       this.sprites.set(key, obj)
     }
-    obj.visible = true
-    obj.texture = this.text[name]
+    const tex =
+      this.images.sprite(name) ??
+      (name.startsWith('tables') ? this.text.tables0 : name.startsWith('spice') ? this.text.ware3 : undefined)
+    obj.visible = !!tex
+    obj.texture = tex ?? Texture.EMPTY
     obj.width = width
     obj.height = (width * obj.texture.height) / obj.texture.width
     obj.position.set(x, y)
@@ -384,8 +307,8 @@ export class Scene {
     const drink = t.order.find((id) => foods[id].type === 3),
       snack = t.order.find((id) => foods[id].type === 2)
     if (full) {
-      if (snack !== undefined) place(tray.green, this.foodKey(snack), 1, scale)
-      if (drink !== undefined) place(tray.drink, this.foodKey(drink), 1, scale)
+      if (snack !== undefined) place(tray.green, this.images.plate(snack), 1, scale)
+      if (drink !== undefined) place(tray.drink, this.images.plate(drink), 1, scale)
     }
     place(tray.pot, 'vessel', 2)
     const pot = tray.pot,
@@ -393,7 +316,7 @@ export class Scene {
       ph = tw * pot.h
     const cx = x + pot.x * tw - 0.005 * pw,
       cy = y + pot.y * tw - 0.106 * ph
-    const broth = this.put('soup' + i, this.foodKey(t.order[0]), cx, cy, pw * 1.34, y + 0.25)
+    const broth = this.put('soup' + i, this.images.plate(t.order[0]), cx, cy, pw * 1.34, y + 0.25)
     broth.anchor.set(0.5, 0.51)
     broth.height = ph * 1.41
     let rim = this.rims.get(i)
@@ -414,8 +337,8 @@ export class Scene {
     const portion = Math.min(arrive, leave)
     const left = mains[current * 2],
       right = mains[current * 2 + 1]
-    if (left !== undefined) place(tray.main, this.foodKey(left), 3, portion)
-    if (right !== undefined) place(tray.snack, this.foodKey(right), 3, portion)
+    if (left !== undefined) place(tray.main, this.images.plate(left), 3, portion)
+    if (right !== undefined) place(tray.snack, this.images.plate(right), 3, portion)
     place(tray.bowlLeft, 'ware4', 4, scale)
     place(tray.bowlRight, 'ware4', 4, scale)
     if (!t.dip?.length) place(tray.sauce, 'ware3', 4, scale)
@@ -443,10 +366,11 @@ export class Scene {
       this.people.set(key, a)
     }
     const { sprite, shadow } = a
-    if (!this.text['actors' + id]) return
-    sprite.visible = shadow.visible = true
     const costume = wardrobeTile(id - 4, outfit)
-    sprite.texture = this.text['wardrobe' + costume] ?? this.text['actors' + id]
+    const keyName = this.images.diner('actors' + id, costume < 0 ? '' : 'wardrobe' + costume, 0)
+    if (!keyName) return
+    sprite.visible = shadow.visible = true
+    sprite.texture = this.text[keyName]
     const walk = bounce > 2
     const cycle = now * (walk ? 16 : 3) + id * 2
     const size = height / sprite.texture.height
@@ -489,30 +413,12 @@ export class Scene {
       })
     }
   }
-  async changeTheme(id: number) {
-    this.theme = id
-    if (id > 0)
-      await Promise.all(
-        ['room', 'portrait'].map(async (key) => {
-          const name = key + id
-          this.text[name] ??= await Assets.load(art(name))
-        }),
-      )
-    this.resize()
-  }
   render(s: State, dt: number) {
-    if ((s.started || s.queue.length) && this.clock >= this.nextPortraitLoad) this.loadPortraits()
-    if (this.lastLocations !== s.locations || this.lastSize !== s.locations.length) {
-      void this.loadGuests(s).catch(() => setTimeout(() => (this.lastSize = -1), 15000))
-    }
-    if (this.count !== s.tables.length) {
+    if (this.count !== s.tables.length || this.theme !== s.theme) {
       this.count = s.tables.length
+      this.theme = s.theme
       this.resize()
     }
-    if (s.theme !== this.theme)
-      void this.changeTheme(s.theme).catch(() => {
-        this.resize()
-      })
     this.clock += dt
     const { u, w, h, portrait: p, clock: now, tableWidth: tw } = this
     this.sprites.forEach((a) => (a.visible = false))
@@ -561,24 +467,22 @@ export class Scene {
       for (const dir of [1, -1]) {
         const lead = dir === side
         const id = lead ? t.guest : friend
-        const occupied = active && !arriving && id >= 0 && !!this.text['sit' + id]
         const eating = t.phase === 4 && (now + 0.24 * id) % 3.6 < 2.9
         const outfit = wardrobeTile(id, t.outfit)
-        const special = lead
-          ? outfit < 0
-            ? ''
-            : 'wardrobe' + (outfit + (eating ? 32 : 16))
-          : 'companions' + (friend + (eating ? companionCount : 0))
-        const diner = this.text[special] ? special : (eating ? 'eat' : 'sit') + id
+        const special = lead ? (outfit < 0 ? '' : 'wardrobe' + outfit) : 'companions' + id
+        const diner =
+          active && !arriving && id >= 0
+            ? this.images.diner((eating ? 'eat' : 'sit') + id, special, Number(lead) + Number(eating))
+            : undefined
         const xx = x - dir * tw * 0.545,
           yy = y - tw * 0.061
         for (let l = 0; l < 3; l++)
           shade
             .ellipse(xx + tw * 0.02, yy - tw * 0.022, tw * (0.22 + 0.032 * l), tw * (0.073 + l * 0.018))
             .fill({ color: 0x4f2815, alpha: 0.113 })
-        const chair = this.put('chair' + i + ':' + dir, occupied ? diner : 'chair', xx, yy, tw * 0.46, y - 2)
+        const chair = this.put('chair' + i + ':' + dir, diner ?? 'chair', xx, yy, tw * 0.46, y - 2)
         chair.scale.x = Math.abs(chair.scale.x) * dir
-        if (occupied) {
+        if (diner) {
           chair.height = tw * (0.745 + 0.009 * Math.sin(now * (eating ? 7 : 2.5) + id))
           chair.width = tw * 0.62
         } else chair.height = tw * 0.5

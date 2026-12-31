@@ -835,19 +835,14 @@ small {
   display: inline-block;
   flex: none;
   vertical-align: middle;
-  background-size: 800% 600%;
+  background-size: 300% 100%;
   background-repeat: no-repeat;
 }
 .guestLook img {
+  visibility: var(--base);
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.hasWardrobe .guestLook {
-  background-image: url(/art/wardrobe.webp);
-}
-.hasWardrobe .guestLook img {
-  visibility: hidden;
 }
 .thumb {
   width: 3.5em;

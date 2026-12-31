@@ -3,7 +3,7 @@ import { foods } from './data.ts'
 import { zones, type Station } from './research.ts'
 import { cutX, plates } from './stationLayout.ts'
 import { methodNames } from './researchPanel.ts'
-import { btn, dish, svg } from './ui.ts'
+import { btn, detailedDish as dish, svg } from './ui.ts'
 import k from './kitchen.json' with { type: 'json' }
 import w from './stations.json' with { type: 'json' }
 
