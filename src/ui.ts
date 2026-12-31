@@ -1,4 +1,5 @@
 import { nextStory, Q } from './quests.ts'
+import { wardrobeTile } from './diners.ts'
 import { gardenAt, readyTrap } from './garden.ts'
 import { D, opensAt, restock } from './condiments.ts'
 import service from './service.json' with { type: 'json' }
@@ -88,6 +89,11 @@ export const img = (n: string, i: number | string = '', c = '') =>
   `<img class="${c}" src="${art(n, i)}" alt="" draggable="false">`
 export const icon = (i: number, c = 'mini') => img('icons', i, c)
 export const actor = (i: number, c = 'avatar') => img('actors', i, c)
+export function portrait(guest: number, outfit?: number) {
+  const tile = wardrobeTile(guest, outfit)
+  if (tile < 0) return actor(guest + 4)
+  return `<span class="avatar guestLook" style="background-position:${((tile % 8) / 7) * 100}% ${Math.floor(tile / 8) * 20}%">${actor(guest + 4, '')}</span>`
+}
 export const dish = (id: number, c = 'plate') =>
   `<span class="food ${c}" style="background-image:var(--food${foods[id].atlas},url(/art/food${foods[id].atlas}.webp));background-position:${((foods[id].tile % 8) / 7) * 100}% ${(Math.floor(foods[id].tile / 8) / 3) * 100}%"></span>`
 export const item = (id: number, c = 'mini') =>

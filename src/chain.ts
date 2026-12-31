@@ -131,6 +131,7 @@ export const initialChain = () => ({
   hearts: W.guests.map(() => 0),
   discovered: [] as number[],
   review: null as null | {
+    outfit?: number
     dip: number
     guest: number
     matched: number

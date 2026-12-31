@@ -1,5 +1,6 @@
 import { quests, taleState } from './quests.ts'
 import { validOrder } from './orders.ts'
+import { companionCount, outfitCount } from './diners.ts'
 import { arranged } from './furnish.ts'
 import { D, freshCounter, validMix } from './condiments.ts'
 import { B, C, S, initialChain, newLocation } from './chain.ts'
@@ -39,6 +40,9 @@ const storeTables = z
       dip: dipIds.nullable().default(null),
       phase: count.max(6),
       guest: index(W.guests.length),
+      ticket: count.optional(),
+      outfit: count.max(2).optional(),
+      companion: index(companionCount).optional(),
       order: z.array(menuId).max(9),
       remaining: time,
       patience: z.number().min(-5).max(75),
@@ -101,6 +105,7 @@ const schema = z.object({
     .object({
       dip: count.default(0),
       guest: visitor,
+      outfit: count.max(2).optional(),
       matched: count.max(9),
       perfect: flag,
       combo: index(C.combos.length),
@@ -183,6 +188,7 @@ export function decode(raw: string): State {
       : data
   const s = schema.parse(legacy ? { ...migrated, version: 3 } : data)
   if (insight(s) < 0) throw Error()
+  if (s.review && (s.review.outfit ?? 0) >= outfitCount(s.review.guest)) throw Error()
   const known = new Set(s.menu)
   if (!unique(s.notebook.map((n) => n.id)) || s.notebook.some((n) => !known.has(n.id) || !validNote(n)))
     throw Error()
@@ -271,6 +277,7 @@ export function decode(raw: string): State {
       if (legacy && t.phase >= 2) t.wanted = 1
       if (
         !s.owned.includes(t.style) ||
+        (t.outfit !== undefined && t.outfit >= outfitCount(t.guest)) ||
         (t.phase > 0 && t.guest < 0) ||
         (t.phase === 0 && (t.guest !== -1 || t.order.length))
       )

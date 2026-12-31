@@ -14,6 +14,7 @@ import {
   type TaskEvent,
 } from './quests.ts'
 import { appetite, dining, fillOrder, isReady, toggleFood } from './orders.ts'
+import { arrival, party } from './diners.ts'
 import { arranged, dress, O } from './furnish.ts'
 import { H, inZone } from './heat.ts'
 import {
@@ -79,6 +80,9 @@ import {
 } from './data.ts'
 
 export type Table = {
+  ticket?: number
+  outfit?: number
+  companion?: number
   wanted: number
   retried: boolean
   dip: number[] | null
@@ -100,7 +104,7 @@ export type Report = {
   lost: number
   perfect: number
 }
-export type Event = { type: string; at?: number; value?: number; msg?: string }
+export type Event = { type: string; at?: number; value?: number; msg?: string; outfit?: number }
 const report = (): Report => ({ sales: 0, cost: 0, wage: 0, served: 0, lost: 0, perfect: 0 })
 export const newTable = (style = 0): Table => ({
   wanted: 2,
@@ -245,7 +249,8 @@ export class Game {
     return Math.floor(this.random() * n)
   }
   emit(type: string, at?: number, value?: number, msg?: string) {
-    this.events.push({ type, at, value, msg })
+    const outfit = type === 'seat' || type === 'depart' ? this.s.tables[at!].outfit : undefined
+    this.events.push({ type, at, value, msg, outfit })
   }
   fail(msg = L.notEnough) {
     this.emit('notice', undefined, undefined, msg)
@@ -270,7 +275,7 @@ export class Game {
     if (!t || t.phase !== 0) return false
     const g = guest ?? s.queue.shift()
     if (g === undefined) return false
-    Object.assign(t, newTable(t.style), { guest: g, phase: 1, wanted: appetite(s, g) })
+    Object.assign(t, newTable(t.style), party(s, g, i), { guest: g, phase: 1, wanted: appetite(s, g) })
     this.emit('seat', i, g)
     return true
   }
@@ -440,6 +445,7 @@ export class Game {
     s.review = {
       dip,
       guest: t.guest,
+      outfit: t.outfit,
       matched: likes(t),
       perfect: t.perfect,
       combo: match?.id ?? -1,
@@ -498,7 +504,7 @@ export class Game {
     if (s.spawn <= 0 && s.queue.length < 3) {
       const next = s.next++
       const pool = availableGuests(s)
-      s.queue.push(next % 5 === 4 ? city(s.here, s).guest : pool[(next - Math.floor(next / 5)) % pool.length])
+      s.queue.push(arrival(s, pool, city(s.here, s).guest, next))
       s.spawn = Math.max(4.2, [14, 10, 7][s.pace] - Math.max(0, s.tables.length - 4) * 1.4 - charm(s) / 50)
       this.emit('arrive')
     }

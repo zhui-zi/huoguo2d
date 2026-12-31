@@ -70,8 +70,7 @@ function flush() {
     const i = e.at!,
       v = e.value!
     if (e.msg) notes.push(e.msg)
-    if (e.type === 'seat') scene.travel(i, v, false)
-    if (e.type === 'depart') scene.travel(i, v, true)
+    if (e.type === 'seat' || e.type === 'depart') scene.travel(i, v, e.type === 'depart', e.outfit)
     if (e.type === 'cash') {
       audio.effect('cash')
       scene.celebrate(e)

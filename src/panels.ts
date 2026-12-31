@@ -80,6 +80,7 @@ import {
   icon,
   item,
   actor,
+  portrait,
   dish,
   coin,
   btn,
@@ -474,7 +475,7 @@ export class Panels {
     if (!r) return hint(G.empty)
     return (
       row(
-        actor(4 + r.guest),
+        portrait(r.guest, r.outfit),
         '<div><b>' +
           W.guests[r.guest].name +
           ' · ' +

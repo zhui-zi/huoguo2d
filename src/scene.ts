@@ -3,7 +3,8 @@ import { opensAt } from './condiments.ts'
 import { positions as tray, dipPlate, settle, type Plate } from './tabletop.ts'
 import { atlas } from '../.generated/atlas.ts'
 import { Application, Assets, Rectangle, Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { W, art, clamp, foods } from './data.ts'
+import { art, clamp, foods } from './data.ts'
+import { companion, companionCount, waitingOutfit, wardrobeTile } from './diners.ts'
 import type { State, Event, Table } from './game.ts'
 
 type Point = { x: number; y: number }
@@ -15,7 +16,15 @@ export class Scene {
   people = new Map<string, Person>()
   particles: Particle[] = []
   rug = new Graphics()
-  trips: { id: number; x: number; y: number; time: number; leaving: boolean; seat: number }[] = []
+  trips: {
+    id: number
+    outfit: number
+    x: number
+    y: number
+    time: number
+    leaving: boolean
+    seat: number
+  }[] = []
   floor = new Container()
   fx = new Container()
   sky = new Container()
@@ -47,6 +56,22 @@ export class Scene {
   private packs = new Map<number, Promise<void>>()
   private lastLocations?: State['locations']
   private lastSize = 0
+  private nextPortraitLoad = 0
+  private loadPortraits() {
+    this.nextPortraitLoad = Infinity
+    for (const [name, cols, rows] of [
+      ['wardrobe', 8, 6],
+      ['companions', 6, 4],
+    ] as const) {
+      if (this.text[name + 0]) continue
+      void Assets.load<Texture>(art(name))
+        .then((sheet) => {
+          this.sliceTiles(sheet, name, cols, rows)
+          if (name === 'wardrobe') document.documentElement.classList.add('hasWardrobe')
+        })
+        .catch(() => (this.nextPortraitLoad = this.clock + 15))
+    }
+  }
   private async loadGuests(s: State) {
     this.lastLocations = s.locations
     this.lastSize = s.locations.length
@@ -405,6 +430,7 @@ export class Scene {
     dir: number,
     bounce: number,
     z: number,
+    outfit = 0,
   ) {
     let a = this.people.get(key)
     const now = this.clock
@@ -419,7 +445,8 @@ export class Scene {
     const { sprite, shadow } = a
     if (!this.text['actors' + id]) return
     sprite.visible = shadow.visible = true
-    sprite.texture = this.text['actors' + id]
+    const costume = wardrobeTile(id - 4, outfit)
+    sprite.texture = this.text['wardrobe' + costume] ?? this.text['actors' + id]
     const walk = bounce > 2
     const cycle = now * (walk ? 16 : 3) + id * 2
     const size = height / sprite.texture.height
@@ -431,12 +458,13 @@ export class Scene {
     shadow.scale.set(height)
     shadow.zIndex = z - 1
   }
-  travel(seat: number, id: number, leaving: boolean) {
+  travel(seat: number, id: number, leaving: boolean, outfit = 0) {
     const { x, y } = this.positions[seat],
       side = seat % 2 ? -1 : 1
     this.trips = this.trips.filter((t) => t.seat !== seat)
     this.trips.push({
       id,
+      outfit,
       x: x - side * this.tableWidth * 0.55,
       y: y - this.tableWidth * 0.07,
       time: 0,
@@ -473,6 +501,7 @@ export class Scene {
     this.resize()
   }
   render(s: State, dt: number) {
+    if ((s.started || s.queue.length) && this.clock >= this.nextPortraitLoad) this.loadPortraits()
     if (this.lastLocations !== s.locations || this.lastSize !== s.locations.length) {
       void this.loadGuests(s).catch(() => setTimeout(() => (this.lastSize = -1), 15000))
     }
@@ -523,30 +552,31 @@ export class Scene {
       const { x, y } = this.positions[i]
       const active = t.phase > 0 && t.phase < 6
       const side = i % 2 ? -1 : 1
-      const group = i === 1 || i === 2 || t.guest % 3 === 1
+      const friend = companion(t, i)
       const arriving = this.trips.some((trip) => trip.seat === i && !trip.leaving)
       for (let l = 0; l < 5; l++)
         shade
           .ellipse(x + tw * 0.022, y - tw * 0.027, tw * (0.44 + l * 0.036), tw * (0.145 + l * 0.023))
           .fill({ color: 0x491c0e, alpha: 0.087 })
       for (const dir of [1, -1]) {
-        const id = dir === side ? t.guest : (t.guest + 5) % Math.min(12, W.guests.length)
-        const occupied = active && !arriving && (dir === side || group) && !!this.text['sit' + id]
+        const lead = dir === side
+        const id = lead ? t.guest : friend
+        const occupied = active && !arriving && id >= 0 && !!this.text['sit' + id]
         const eating = t.phase === 4 && (now + 0.24 * id) % 3.6 < 2.9
+        const outfit = wardrobeTile(id, t.outfit)
+        const special = lead
+          ? outfit < 0
+            ? ''
+            : 'wardrobe' + (outfit + (eating ? 32 : 16))
+          : 'companions' + (friend + (eating ? companionCount : 0))
+        const diner = this.text[special] ? special : (eating ? 'eat' : 'sit') + id
         const xx = x - dir * tw * 0.545,
           yy = y - tw * 0.061
         for (let l = 0; l < 3; l++)
           shade
             .ellipse(xx + tw * 0.02, yy - tw * 0.022, tw * (0.22 + 0.032 * l), tw * (0.073 + l * 0.018))
             .fill({ color: 0x4f2815, alpha: 0.113 })
-        const chair = this.put(
-          'chair' + i + ':' + dir,
-          occupied ? (eating ? 'eat' : 'sit') + id : 'chair',
-          xx,
-          yy,
-          tw * 0.46,
-          y - 2,
-        )
+        const chair = this.put('chair' + i + ':' + dir, occupied ? diner : 'chair', xx, yy, tw * 0.46, y - 2)
         chair.scale.x = Math.abs(chair.scale.x) * dir
         if (occupied) {
           chair.height = tw * (0.745 + 0.009 * Math.sin(now * (eating ? 7 : 2.5) + id))
@@ -580,19 +610,32 @@ export class Scene {
       const q = tr.leaving ? 1 - to : to
       const x = door.x + (tr.x - door.x) * q,
         y = door.y + (tr.y - door.y) * q + Math.sin(q * Math.PI) * h * 0.057
-      this.person('walk' + tr.seat, 4 + tr.id, x, y, tw * 0.66, tr.leaving ? 1 : -1, 4, y + tw * 0.26)
+      this.person(
+        'walk' + tr.seat,
+        4 + tr.id,
+        x,
+        y,
+        tw * 0.66,
+        tr.leaving ? 1 : -1,
+        4,
+        y + tw * 0.26,
+        tr.outfit,
+      )
     }
     this.trips = this.trips.filter((tr) => tr.time < 1.06)
+    const gap = (p ? 53 : 80) * u
+    const line = s.queue.length === 3 ? Math.min(door.x, w - gap - (p ? 43 : 54) * u) : door.x
     for (let i = s.queue.length - 1; i >= 0; i--) {
       this.person(
         'wait' + i,
         4 + s.queue[i],
-        door.x + (i ? (i === 1 ? -1 : 1) : 0) * (p ? 30 : 42) * u,
-        door.y - (i ? 24 : 0) * u,
-        (p ? 125 : 132) * u,
+        line + (i ? (i === 1 ? -gap : gap) : 0),
+        door.y - (i ? (p ? 43 : 27) : 0) * u,
+        (i ? (p ? 92 : 110) : p ? 118 : 132) * u,
         -1,
         1.2,
         door.y - i,
+        waitingOutfit(s, s.queue[i], i),
       )
     }
     s.crew.forEach((c, j) => {

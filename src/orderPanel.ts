@@ -4,7 +4,7 @@ import { foods, guestTaste, L, types, W, X, groups } from './data.ts'
 import { combo, localTaste, S } from './chain.ts'
 import { price, needs, total } from './game.ts'
 import { dining as A, dishCount, isReady } from './orders.ts'
-import { actor, btn, chip, coin, dish, item, P, row, svg, hint } from './ui.ts'
+import { portrait, btn, chip, coin, dish, item, P, row, svg, hint } from './ui.ts'
 import type { Panels } from './panels.ts'
 import { dipRow } from './counterPanel.ts'
 
@@ -100,7 +100,7 @@ export function orderPanel(ui: Panels) {
       return btn('course:' + type, label + '<small>' + count + '</small>', type === ui.tab ? 'sel' : '')
     })
     .join('')
-  const intro = `<div class="orderGuest">${actor(t.guest + 4)}<div><b>${g.name} · ${g.city}</b><p>${A.chat[taste].replace('{n}', String(t.wanted))}</p></div>${chip(L.tastes[taste] + ' +5')}</div>`
+  const intro = `<div class="orderGuest">${portrait(t.guest, t.outfit)}<div><b>${g.name} · ${g.city}</b><p>${A.chat[taste].replace('{n}', String(t.wanted))}</p></div>${chip(L.tastes[taste] + ' +5')}</div>`
   const tray = t.order
     .map((id) =>
       btn(
