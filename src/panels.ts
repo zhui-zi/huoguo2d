@@ -160,7 +160,7 @@ export class Panels {
   }
   openKitchen(ids: number[]) {
     this.remember()
-    this.kitchen = new Kitchen(ids)
+    this.kitchen = new Kitchen(ids, this.tab)
     this.kitchenHelp = false
     this.open('kitchen')
   }
@@ -565,7 +565,7 @@ export class Panels {
       L.menu,
       tabs('type', type, this.tab) +
         filters +
-        researchBar(s, plan) +
+        researchBar(s, plan, this.tab) +
         (cards.length ? grid(cards, 'recipes') : hint(this.filter === 3 ? messages.none : L.noResult)) +
         row(
           btn('page:-1', '‹', '', !this.page),

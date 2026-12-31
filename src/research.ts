@@ -32,6 +32,23 @@ const trials = foods.map((f) => {
 export const trial = (id: number) => trials[id]
 export const researchCost = (id: number) => trials[id].coins
 export const pantry = [0, 1, 6, 7, 8, 9, 10, 11, 12, 13]
+export const drinkPantry = [10, 13, 11, 0, 8, 9, 12]
+export const stations = ['stove', 'board', 'griddle', 'dimsum', 'drinks'] as const
+export type Station = (typeof stations)[number]
+export function stationFor(type: number, main?: number): Station {
+  if (type === 1) return 'board'
+  if (type === 2) return main === undefined || main === 1 ? 'griddle' : 'dimsum'
+  if (type === 3) return 'drinks'
+  return 'stove'
+}
+export function recipeStation(id: number) {
+  const { type, ingredient } = foods[id]
+  return stationFor(type, ingredient)
+}
+export function ingredientsFor(id: number) {
+  const f = foods[id]
+  return f.type === 3 || f.group === 15 || f.group === 57 ? drinkPantry : pantry
+}
 export const strength = [1, 3, 0, 0, 0, 0, 2, 2, 2, 2, 1, 3, 3, 1]
 export const richness = (sides: number[]) => sides.reduce((sum, i) => sum + strength[i], 0)
 export const bodyTarget = (id: number) => {
@@ -44,7 +61,12 @@ export const bodyTarget = (id: number) => {
 const mixes = pantry.flatMap((a, i) => [[a], ...pantry.slice(i + 1).map((b) => [a, b])])
 const pairs = trials.map((t, id) =>
   mixes
-    .filter((ids) => !ids.includes(t.ingredient) && richness(ids) === bodyTarget(id))
+    .filter(
+      (ids) =>
+        !ids.includes(t.ingredient) &&
+        richness(ids) === bodyTarget(id) &&
+        ids.every((i) => ingredientsFor(id).includes(i)),
+    )
     .sort((a, b) => a.length - b.length),
 )
 export const sideChoices = (id: number) => pairs[id]
@@ -71,21 +93,33 @@ export const zones = [
 ]
 export const inBand = (stage: number, heat: number) => heat >= zones[stage].start && heat <= zones[stage].end
 
-export type RecipeNote = { id: number; sides: number[]; heat: number }
+export type RecipeNote = { id: number; sides: number[] } & (
+  | { station?: undefined; heat: number }
+  | { station: 'board' | 'dimsum'; style: number }
+  | { station: 'griddle'; flip: number; heat: number }
+  | { station: 'drinks'; fill: number }
+)
 export function validNote(note: RecipeNote) {
-  const { id, sides, heat } = note
-  return (
-    !!foods[id] &&
-    !foods[id].starter &&
-    Array.isArray(sides) &&
-    sides.length >= 1 &&
-    sides.length <= 2 &&
-    new Set(sides).size === sides.length &&
-    sides.every((i) => pantry.includes(i) && i !== trial(id).ingredient) &&
-    richness(sides) === bodyTarget(id) &&
-    Number.isInteger(heat) &&
-    inBand(finishStage(id), heat)
+  const { id, sides } = note
+  if (
+    !foods[id] ||
+    foods[id].starter ||
+    !Array.isArray(sides) ||
+    sides.length < 1 ||
+    sides.length > 2 ||
+    new Set(sides).size !== sides.length ||
+    !sides.every((i) => pantry.includes(i) && i !== trial(id).ingredient) ||
+    richness(sides) !== bodyTarget(id)
   )
+    return false
+  const stage = finishStage(id)
+  const hit = (n: number) => Number.isInteger(n) && inBand(stage, n)
+  // Pre-station notebooks recorded a single heat reading for every category.
+  if (note.station === undefined) return hit(note.heat)
+  if (note.station !== recipeStation(id) || !sides.every((i) => ingredientsFor(id).includes(i))) return false
+  if (note.station === 'griddle') return hit(note.flip) && hit(note.heat)
+  if (note.station === 'drinks') return hit(note.fill)
+  return note.style === stage
 }
 
 type Resources = { coins: number; insight: number; stock: number[] }

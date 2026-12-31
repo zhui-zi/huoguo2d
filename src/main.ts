@@ -1,3 +1,4 @@
+import { GameAudio } from './audio.ts'
 import { questAction } from './storyPanel.ts'
 import { N } from './cloud.ts'
 import resetText from './reset.json' with { type: 'json' }
@@ -9,7 +10,10 @@ import './style.css'
 import './garden.css'
 import './research.css'
 import './kitchen.css'
-import { KitchenScene, potInput } from './kitchenScene.ts'
+import './stations.css'
+import { KitchenScene } from './kitchenScene.ts'
+import { stationInput } from './stationInput.ts'
+import { actionTitle } from './stationPanel.ts'
 import { researchPlan } from './research.ts'
 import kitchenText from './kitchen.json' with { type: 'json' }
 import orchard from './orchard.json' with { type: 'json' }
@@ -40,31 +44,10 @@ const scene = new Scene(document.querySelector<HTMLElement>('#world')!),
 const loading = document.querySelector<HTMLElement>('#loading')!
 const toast = document.querySelector<HTMLElement>('#toast')!
 const file = document.querySelector<HTMLInputElement>('#import')!
-const sounds = Object.fromEntries(
-  ['music', 'tap', 'soup', 'cash'].map((k) => {
-    const audio = new Audio()
-    audio.preload = k === 'music' ? 'none' : 'auto'
-    audio.src = '/' + k + '.mp3'
-    return [k, audio]
-  }),
-)
-sounds.music.loop = true
-sounds.music.volume = 0.24
-sounds.tap.volume = 0.36
+const audio = new GameAudio()
 let paused = false,
-  engaged = false,
   hide = 0,
   saveWarn = false
-function music() {
-  if (game.s.music && engaged && !document.hidden && !paused) void sounds.music.play().catch(() => {})
-  else sounds.music.pause()
-}
-function play(k: string) {
-  if (!game.s.sound || document.hidden) return
-  const audio = sounds[k]
-  audio.currentTime = 0
-  void audio.play().catch(() => {})
-}
 function notify(text: string) {
   clearTimeout(hide)
   toast.innerHTML = text
@@ -90,23 +73,23 @@ function flush() {
     if (e.type === 'seat') scene.travel(i, v, false)
     if (e.type === 'depart') scene.travel(i, v, true)
     if (e.type === 'cash') {
-      play('cash')
+      audio.effect('cash')
       scene.celebrate(e)
       notes.push('+' + coin(v))
       if (hireAt.includes(game.s.totals.served)) notes.push(P.hireReady)
     }
     if (e.type === 'delivery') {
-      play('cash')
+      audio.effect('cash')
       notes.push('+' + coin(v))
     }
     if (e.type === 'insight') earned += v
     if (e.type === 'item' && ui.key === 'garden') harvested.set(i, (harvested.get(i) ?? 0) + v)
     else if (e.type === 'drop' || e.type === 'item')
       notes.push(item(e.type === 'drop' ? v : i) + ' ×' + (e.type === 'drop' ? 1 : v))
-    if (e.type === 'boil') play('soup')
+    if (e.type === 'boil') audio.effect('soup')
     if (e.type === 'level') notes.push(L.levelUp + ' Lv.' + v)
     if (e.type === 'day') notes.push(X.week + v + L.day)
-    if (e.type === 'learn') notes.push(L.learnedNew + ' ×' + v)
+    if (e.type === 'learn' && ui.key !== 'kitchen') notes.push(L.learnedNew + ' ×' + v)
     if (e.type === 'hire') notes.push(W.staff[i].name + ' · ' + L.staffOn)
     if (e.type === 'train') notes.push(W.staff[i].name + ' Lv.' + game.s.crew[i].level)
   }
@@ -180,8 +163,7 @@ function restart() {
   ui.selectedTable = -1
   view.scrollTop = 0
   paused = false
-  engaged = false
-  music()
+  audio.release(true)
   ui.close()
   update()
   notify(resetText.done)
@@ -197,7 +179,7 @@ function syncCloud(op: 'connect' | 'read' | 'download' | 'write') {
     scene.trips = []
     view.scrollTop = 0
     ui.selectedTable = -1
-    music()
+    audio.release(true)
     return true
   }
   const job =
@@ -384,7 +366,6 @@ function action(cmd: string) {
       return
     case 'pause':
       paused = !paused
-      music()
       break
     case 'speed':
       s.speed = (s.speed % 3) + 1
@@ -394,7 +375,6 @@ function action(cmd: string) {
       break
     case 'music':
       s.music = !s.music
-      music()
       break
     case 'sound':
       s.sound = !s.sound
@@ -453,7 +433,7 @@ function action(cmd: string) {
         view.scrollTop = 0
         ui.selectedTable = -1
         leave()
-        music()
+        audio.release(true)
         notify(L.importOk)
       }
       return
@@ -608,14 +588,26 @@ function action(cmd: string) {
       return
     case 'raw':
       if (!ui.kitchen?.toggle(i)) notify(kitchenText.full)
-      else if (ui.kitchen.parts.includes(i)) play('soup')
+      else if (ui.kitchen.station === 'stove' && ui.kitchen.parts.includes(i)) audio.effect('soup')
       break
     case 'emptyPot':
     case 'adjustPot':
       ui.kitchen?.adjust(k === 'emptyPot')
       break
     case 'firePot':
-      if (ui.kitchen?.fire(s)) play('soup')
+      if (ui.kitchen?.fire(s) && ui.kitchen.station === 'stove') audio.effect('soup')
+      break
+    case 'method':
+      ui.kitchen?.selectStyle(i)
+      break
+    case 'step':
+      ui.kitchen?.step(i)
+      break
+    case 'stir':
+      ui.kitchen?.stir()
+      break
+    case 'flame':
+      if (ui.kitchen?.station === 'stove') ui.kitchen.slow = !ui.kitchen.slow
       break
     case 'retryStove':
       ui.kitchenAttempt++
@@ -627,7 +619,7 @@ function action(cmd: string) {
       ui.kitchen?.taste()
       break
     case 'savePot':
-      if (ui.kitchen && game.research(ui.kitchen)) play('cash')
+      if (ui.kitchen && game.research(ui.kitchen)) audio.effect('cash')
       break
     case 'nextPot':
       ui.kitchen?.advance()
@@ -791,16 +783,15 @@ function action(cmd: string) {
 }
 function trigger(cmd: string) {
   if (paused && ['seat', 'table', 'quick'].includes(cmd.split(':')[0])) return
-  engaged = true
-  play('tap')
-  music()
+  const before = game.s
   action(cmd)
+  if (before === game.s) audio.interact(game.s, paused, !['pause', 'music', 'sound'].includes(cmd))
   flush()
   update()
   persist()
 }
 gardenInput(ui.modal, trigger)
-potInput(ui.modal, trigger)
+stationInput(ui.modal, trigger)
 document.addEventListener('click', (e) => {
   const node = e.target as HTMLElement
   if (node === ui.modal) {
@@ -915,10 +906,11 @@ document.addEventListener('visibilitychange', () => {
     ui.kitchen.hold()
     ui.render()
   }
+  if (document.hidden) audio.release()
   persist()
-  music()
 })
 window.addEventListener('pagehide', () => {
+  audio.release()
   persist()
   ui.cloud.disconnect()
   if (ui.key === 'cloud') leave()
@@ -960,8 +952,8 @@ async function start() {
       if (pot.moving && !tasting) {
         pot.tick(dt, game.s.pace)
         if (!pot.moving) ui.render()
-        const needle = ui.modal.querySelector<HTMLElement>('#potNeedle')!
-        needle.style.left = pot.heat + '%'
+        const needle = ui.modal.querySelector<HTMLElement>('#potNeedle')
+        if (needle) needle.style.left = pot.heat + '%'
         const output = ui.modal.querySelector<HTMLElement>('#potHeat')!
         const reading = Math.round(pot.heat) + '%'
         if (output.textContent !== reading) output.textContent = reading
@@ -969,7 +961,7 @@ async function start() {
         const hot = pot.stage >= 0
         if (ladle && ladle.classList.contains('hot') !== hot) {
           ladle.classList.toggle('hot', hot)
-          ladle.querySelector('span')!.textContent = hot ? kitchenText.readyNow : kitchenText.taste
+          ladle.querySelector('span')!.textContent = actionTitle(pot)
         }
       }
       kitchen.paint(dt)

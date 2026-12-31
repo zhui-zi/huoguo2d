@@ -4,9 +4,18 @@
 
 A Chinese-language restaurant simulation built with TypeScript and PixiJS. Start with two tables, prepare multi-course orders, mix sauces, train four employees and open branches in 36 cities. Each city has a local guest, an eight-chapter story and a signature dish. The catalog contains 2,048 recipes in 64 groups and 48 discoverable sets.
 
-Recipe research opens after three tables. Choose a recipe, queue up to ten trials in filter order, or discover dishes by mixing ingredients in the test kitchen. Tap or drag in the main ingredient, then match the target strength with one or two distinct sides. Start heating and taste in a gold band. Pause the heat to inspect it, resume an early tasting or retry an overheated pot.
+Recipe research opens after three tables. Choose a recipe, queue up to ten trials in filter order, or discover dishes by mixing ingredients in the test kitchen. Tap or drag in the main ingredient, then match the target strength with one or two distinct sides. Free trials stay in the selected category.
 
-Each confirmed tasting spends the listed coins, scrolls, inspiration and main ingredient, plus one unit of each selected side. The queue previews fixed costs. Unfinished trials are free. Saved recipes retain the chosen mixture and heat in their notes.
+- Broths use the copper pot. Adjust the flame and taste in a gold band.
+- Hot pot ingredients use the chopping board. Choose a cut and swipe down the guides in order.
+- Snacks use the griddle or porcelain platter. Flip and finish both sides in the same band, or choose an arrangement and place three samples.
+- Drinks use the tea counter. Stop at the marked fill level and stir three times.
+
+Each gesture has a button alternative.
+
+Each confirmed tasting spends the listed coins, scrolls, inspiration and main ingredient, plus one unit of each selected side. The queue previews fixed costs. Unfinished trials are free. Saved recipes retain the mixture and station readings. Earlier notes keep their original heat readings.
+
+Game audio uses Web Audio and requests ambient mixing where available. Music and effects start on demand. Pausing, hiding the page or disabling both options closes the output. Browsers without Web Audio run silently.
 
 The garden opens after six tables. Drag seeds across empty beds or swipe to repeat an action. Water to save 15 seconds or apply compost to gain four units. Rotation, compatible neighbors and favorable weather each add two units. The seed book lists nine crops, companion pairs and harvest milestones. Set a river trap with vegetables or noodles to catch fish. Crops and traps use real time, including while paused or offline.
 

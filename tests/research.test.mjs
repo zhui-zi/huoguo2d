@@ -369,3 +369,161 @@ test('All recipes support multiple independent mixtures and reject malformed not
   assert.ok(shortage(g.s, 2))
   assert.deepEqual(researchPlan(g.s, [2]).ids, [])
 })
+
+test('Free trials stay in the selected category and require an appropriate main and sides', () => {
+  const { s } = shop(555)
+  for (const [type, parts, station] of [
+    [0, [6, 0, 8], 'stove'],
+    [1, [1, 8], 'board'],
+    [2, [1, 8], 'griddle'],
+    [2, [0, 8], 'dimsum'],
+    [3, [13, 8], 'drinks'],
+  ]) {
+    const pot = new Kitchen([], type)
+    for (const i of parts) assert.ok(pot.toggle(i))
+    assert.equal(pot.station, station)
+    assert.ok(pot.fire(s))
+    const ids = pot.choices.filter((i) => i >= 0)
+    assert.ok(ids.length)
+    assert.ok(ids.every((id) => foods[id].type === type))
+  }
+  const tea = new Kitchen([], 3)
+  assert.ok(tea.toggle(13))
+  for (const i of [1, 6, 7]) assert.equal(tea.toggle(i), false)
+  assert.equal(tea.fire(s), false)
+  assert.ok(discover(s, [1, 8], 3).choices.every((id) => id < 0))
+  assert.ok(discover(s, [13, 1], 3).choices.every((id) => id < 0))
+})
+
+test('Cuts and placements require the chosen pattern, every step and an explicit save', () => {
+  const g = shop(555)
+  const ids = [129, 130, 135, 417, 481]
+  const queue = new Kitchen(ids)
+  for (const id of ids) {
+    const before = structuredClone(g.s)
+    const method = finishStage(id)
+    for (const i of [trial(id).ingredient, ...sideChoices(id)[0]]) assert.ok(queue.toggle(i))
+    assert.ok(queue.fire(g.s))
+    assert.ok(queue.shaping)
+    queue.tick(90, 2)
+    queue.taste()
+    queue.stir()
+    queue.step(0)
+    assert.equal(queue.steps, 0)
+    queue.selectStyle((method + 1) % 3)
+    queue.step(0)
+    assert.equal(queue.steps, 0)
+    queue.selectStyle(method)
+    queue.step(1)
+    assert.ok(queue.outOfOrder)
+    assert.equal(queue.steps, 0)
+    queue.step(0)
+    assert.equal(queue.steps, 1)
+    queue.selectStyle((method + 1) % 3)
+    queue.selectStyle(method)
+    assert.equal(queue.steps, 0)
+    const steps = foods[id].type === 1 ? 4 - method : 3
+    for (let i = 0; i < steps; i++) {
+      assert.equal(g.research(queue), false)
+      queue.step(i)
+    }
+    assert.deepEqual(g.s, before)
+    assert.deepEqual(queue.note(), { station: queue.station, style: method, id, sides: sideChoices(id)[0] })
+    assert.ok(g.research(queue))
+    assert.equal(g.research(queue), false)
+    queue.advance()
+  }
+})
+
+test('The griddle locks the first side and starts both sides over after burning', () => {
+  const g = shop(555)
+  const p = new Kitchen([], 2)
+  p.toggle(1)
+  p.toggle(8)
+  const before = structuredClone(g.s)
+  assert.ok(p.fire(g.s))
+  assert.equal(p.choices.filter((id) => id >= 0).length, 2)
+  const first = p.choices[1]
+  p.tick(3, 0)
+  p.taste()
+  assert.ok(p.flip > 0)
+  assert.equal(p.heat, 0)
+  assert.equal(g.research(p), false)
+  assert.deepEqual(p.choices, [-1, first, -1])
+  p.taste()
+  assert.equal(p.phase, 'early')
+  p.fire(g.s)
+  p.tick(5, 0)
+  p.taste()
+  assert.equal(p.phase, 'late')
+  assert.equal(g.research(p), false)
+  assert.ok(p.fire(g.s))
+  assert.equal(p.flip, 0)
+  assert.equal(p.choices.filter((id) => id >= 0).length, 2)
+  for (let i = 0; i < 2; i++) {
+    p.tick(3, 0)
+    p.hold()
+    p.taste()
+  }
+  assert.equal(p.note().id, first)
+  assert.deepEqual(g.s, before)
+  assert.ok(g.research(p))
+})
+
+test('Pouring needs a valid fill and three stirs, and low heat only affects soup', () => {
+  const g = shop(555)
+  const p = new Kitchen([545])
+  p.toggle(10)
+  p.toggle(8)
+  assert.ok(p.fire(g.s))
+  p.tick(10, 0)
+  assert.equal(p.phase, 'late')
+  assert.equal(g.research(p), false)
+  p.fire(g.s)
+  p.tick(3, 0)
+  p.taste()
+  assert.equal(p.phase, 'stirring')
+  const fill = Math.round(p.heat)
+  for (let i = 0; i < 3; i++) {
+    p.tick(20, 2)
+    p.taste()
+    assert.equal(p.fire(g.s), false)
+    assert.equal(g.research(p), false)
+    p.stir()
+  }
+  assert.deepEqual(p.note(), { id: 545, station: 'drinks', fill, sides: [8] })
+  p.adjust()
+  assert.equal(p.steps, 0)
+  assert.equal(g.research(p), false)
+  const soup = new Kitchen([1])
+  soup.toggle(8)
+  soup.toggle(1)
+  soup.fire(g.s)
+  soup.tick(1, 1)
+  const first = soup.heat
+  soup.slow = true
+  soup.tick(1, 1)
+  assert.ok(soup.heat > first && soup.heat < first * 1.6)
+})
+
+test('Legacy heat records survive category changes, and new notes validate each station', () => {
+  const g = shop(555)
+  const ids = [129, 385, 417, 545, 513]
+  for (const id of ids) assert.ok(g.research(tasting(g, id)))
+  const legacy = ids.map((id) => ({ id, sides: sideChoices(id)[0], heat: zones[finishStage(id)].start }))
+  legacy[4].sides = [6]
+  assert.deepEqual(decode(JSON.stringify({ ...g.s, notebook: legacy })).notebook, legacy)
+  assert.deepEqual(decode(JSON.stringify(g.s)), g.s)
+  const [board, iron, plate, tea] = g.s.notebook
+  for (const note of [
+    { ...board, style: 1 },
+    { ...board, station: 'dimsum' },
+    { ...iron, flip: 0 },
+    { ...iron, heat: 100 },
+    { ...plate, style: -1 },
+    { ...tea, fill: 0 },
+    { ...tea, sides: [6] },
+    { ...tea, station: 'invalid' },
+  ])
+    assert.throws(() => decode(JSON.stringify({ ...g.s, notebook: [note] })))
+})

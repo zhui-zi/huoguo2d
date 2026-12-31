@@ -1,0 +1,349 @@
+.kitchen[data-station='board'] {
+  --paper: #e0efc9;
+  --trim: #1b5a41;
+  --rack: #508058;
+  --ink-dark: #174739;
+}
+.kitchen[data-station='griddle'] {
+  --paper: #ffdaab;
+  --trim: #693442;
+  --rack: #553046;
+  --ink-dark: #29223c;
+}
+.kitchen[data-station='dimsum'] {
+  --paper: #f9d8d1;
+  --trim: #99404b;
+  --rack: #bc6470;
+  --ink-dark: #752b40;
+}
+.kitchen[data-station='drinks'] {
+  --paper: #cfefe3;
+  --trim: #236d65;
+  --rack: #338980;
+  --ink-dark: #145759;
+}
+.kitchen:not([data-station='stove']) .worktop {
+  background: radial-gradient(ellipse at 50% 15%, #fffbe9 1%, var(--paper) 85%);
+  border-color: var(--ink-dark);
+  box-shadow:
+    inset 0 0 0 0.16em #ffe4a0,
+    inset 0 0 2em #84541a29,
+    -0.28em 0 0.94em #34160944;
+}
+.kitchen:not([data-station='stove']) :is(.targetDish, .freeDish, .pantry) {
+  background: linear-gradient(132deg, var(--rack), var(--ink-dark));
+}
+.kitchen:not([data-station='stove']) :is(.targetDish, .freeDish) {
+  box-shadow:
+    inset 0 0 0 0.13em var(--ink-dark),
+    inset 0 0 0 0.22em #eac981,
+    0 0.16em 0.15em #4c251b32;
+  text-shadow: 0 1px 2px #29200985;
+}
+.kitchen:not([data-station='stove']) :is(.potFeedback, .potRule) {
+  color: var(--ink-dark);
+}
+.kitchen:not([data-station='stove']) .raw {
+  border-color: var(--trim);
+}
+.kitchen:not([data-station='stove']) .raw:not([aria-pressed='true'], .wanted) {
+  background: linear-gradient(#fffef1, #fff1cf);
+}
+.compactTray {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.compactTray .raw {
+  grid-column: span 2;
+}
+.compactTray .raw:first-child {
+  grid-column: 2 / span 2;
+}
+.compactTray .raw:nth-child(4) {
+  grid-column: 1 / span 2;
+}
+.spoonIcon {
+  background-position: 66.66667% 100%;
+}
+.ingredientIcon.garnish {
+  background-image: var(--garnish);
+  background-size: 200% 200%;
+}
+.ingredientIcon.garnish.g1 {
+  background-position: 100% 0;
+}
+.ingredientIcon.garnish.g2 {
+  background-position: 0 100%;
+}
+.ingredientIcon.garnish.g3 {
+  background-position: 100% 100%;
+}
+.heatReading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38em;
+}
+.flameButton {
+  margin-left: 1em;
+  font-size: 0.95em;
+  padding: 0.52em 0.83em;
+}
+.flameButton svg {
+  fill: #f8942e;
+}
+.methodBox,
+.pourGauge,
+.stirGauge {
+  padding: 1em;
+  background: #fff9e1c7;
+  box-shadow: inset 0 0 0 0.12em #b8945d95;
+  border-radius: 1.1em;
+  text-align: center;
+  color: var(--ink-dark);
+}
+.methods,
+.pourBands {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5em;
+}
+.method {
+  min-height: 4.5em;
+  padding: 0.65em 0;
+  flex-direction: column;
+  border-color: #997344;
+  gap: 0.5em;
+  position: relative;
+}
+.method.suggested {
+  background: linear-gradient(#fffeba, #ffce6b);
+  border-color: #b56c20;
+}
+.method[aria-pressed='true'] {
+  background: var(--trim);
+  color: #fff7cd;
+  border-color: var(--ink-dark);
+  box-shadow:
+    inset 0 0 0 0.14em #ffe29a,
+    0 2px var(--ink-dark);
+}
+.method svg {
+  position: absolute;
+  right: 0.2em;
+  top: 0.2em;
+  width: 1.1em;
+  height: 1.1em;
+  background: var(--ink-dark);
+  padding: 0.13em;
+  border-radius: 50%;
+  color: #fffecb;
+}
+.diagram {
+  width: 3em;
+  height: 1.35em;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+[data-station='board'] .diagram {
+  background: linear-gradient(168deg, #ee9f7f, #bf5140);
+  border: 1px solid #8d4725;
+  border-radius: 0.5em;
+  transform: skew(-12deg);
+}
+[data-station='board'] .diagram i {
+  height: 100%;
+  width: 0.17em;
+  background: #ffecbf;
+  box-shadow: 1px 0 #8f3523;
+}
+[data-station='dimsum'] .diagram i {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: #e68272;
+  border: 1px solid #a93948;
+  box-shadow: inset 0.1em 0.12em #ffdbb6;
+}
+.diagram.shape0 i:nth-child(2) {
+  transform: translateY(-0.45em);
+}
+.diagram.shape2 i:nth-child(2) {
+  transform: translateY(0.42em);
+}
+.methodProgress {
+  margin-top: 0.92em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75em;
+}
+.plateSample {
+  padding: 0.1em 0.6em 0.1em 0.2em;
+  margin-right: 0.35em;
+  cursor: grab;
+  touch-action: none;
+}
+.plateSample .food {
+  width: 2.6em;
+  height: 2.6em;
+}
+.heldIngredient.food {
+  width: 5em;
+  height: 5em;
+}
+.pourGauge output {
+  font-size: 1.54em;
+  color: #097260;
+}
+.pourBands {
+  margin-top: 0.78em;
+  font-size: 0.95em;
+}
+.pourBands span {
+  padding: 0.5em 0.08em;
+  color: #76614c;
+  border-radius: 0.66em;
+  background: #efe9d2;
+}
+.pourBands b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.25em;
+}
+.pourBands .on {
+  background: #ffdf7c;
+  color: #703512;
+  box-shadow: inset 0 0 0 0.13em #c17919;
+}
+.stirGauge > div {
+  margin-top: 0.72em;
+  display: flex;
+  gap: 1em;
+  justify-content: center;
+}
+.stirGauge i {
+  border-radius: 50%;
+  background: #fff5cb;
+  border: 0.14em dashed var(--rack);
+  padding: 0.68em;
+}
+.stirGauge i.done {
+  background: var(--trim);
+  color: #fff9ce;
+  border-style: solid;
+}
+.stationHit,
+.stationMark {
+  position: absolute;
+  pointer-events: auto;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  touch-action: none;
+  padding: 0;
+  border-radius: 0;
+  transition: none;
+}
+.stationHit:enabled:is(:hover, :active),
+.stationMark:enabled:is(:hover, :active) {
+  translate: none;
+}
+.flipHit {
+  left: 13%;
+  top: 20%;
+  width: 72%;
+  height: 50%;
+  border-radius: 50%;
+}
+.pourHit,
+.stirHit {
+  left: 34%;
+  width: 32%;
+  top: 15%;
+  height: 65%;
+}
+.stationMark {
+  transform: translate(-50%, -50%);
+  color: #fff;
+}
+.stationMark span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.76em;
+  height: 1.76em;
+  font-weight: 900;
+  background: #4d342ae0;
+  border: 0.11em solid #fff1cc;
+  box-shadow: 0 0.14em 0.26em #47291277;
+  z-index: 1;
+}
+.stationMark.now span {
+  color: #77350e;
+  background: #ffea71;
+  border-color: #fff8ce;
+  box-shadow:
+    0 0 0.45em #ffbd26,
+    0 0 0 0.1em #854712;
+}
+.cutHere {
+  width: 10%;
+  height: 39%;
+  align-items: flex-start;
+  cursor: crosshair;
+}
+.cutHere::before {
+  content: '';
+  position: absolute;
+  border-left: clamp(2px, 0.45cqw, 5px) dashed #fffde5bd;
+  inset: 8% auto 6% 50%;
+  translate: -50%;
+  filter: drop-shadow(0 0 2px #642818);
+}
+.cutHere.now::before {
+  border-color: #ffec52;
+  filter: drop-shadow(0 0 2px #823613) drop-shadow(0 0 3px #ffbb2a);
+}
+.cutHere.now::after {
+  content: '';
+  position: absolute;
+  bottom: 2%;
+  border: 0.55em solid transparent;
+  border-top: 0.94em solid #ffef6c;
+  filter: drop-shadow(0 0 2px #904501);
+}
+.plateHere {
+  width: 16%;
+  height: 19%;
+  border: clamp(2px, 0.48cqw, 6px) dashed #89522d9c;
+  border-radius: 50%;
+}
+.plateHere.now {
+  background: #ffde4952;
+  border-color: #e09718;
+  box-shadow:
+    inset 0 0 0.5em #ffcb39,
+    0 0 0.6em #ffd557;
+}
+@container (min-aspect-ratio: 19/10) {
+  .kitchenView {
+    width: 181cqh;
+  }
+}
+@media (max-height: 435px) and (min-aspect-ratio: 11/10), (max-height: 655px) and (max-aspect-ratio: 11/10) {
+  .kitchen :is(.methodBox, .pourGauge, .fireGauge, .stirGauge) {
+    padding: 0.5em 0.6em;
+  }
+  .methodProgress {
+    margin-top: 0.62em;
+  }
+  .method {
+    padding: 0.4em 0;
+    min-height: 3.8em;
+  }
+  .potControls .ladle .ingredientIcon {
+    width: 1.45em;
+    height: 1.45em;
+  }
+}

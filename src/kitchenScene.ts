@@ -1,3 +1,4 @@
+import { drawStation, stationImages, usedImages } from './stationScene.ts'
 import { clamp } from './data.ts'
 import { pantry } from './research.ts'
 import type { Kitchen } from './kitchen.ts'
@@ -26,7 +27,10 @@ function oval(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
 }
 
 export class KitchenScene {
-  private atlas = new Image()
+  private art = stationImages()
+  private atlas = this.art.food
+  private action = ''
+  private actionAt = -10
   private clock = 0
   private drops = new Map<number, number>()
   private tastingAt = -10
@@ -35,6 +39,7 @@ export class KitchenScene {
   private current?: Kitchen
   private canvas: HTMLCanvasElement | null = null
   private lastPaint = -1
+  private settleAt = 0
   show(root: HTMLElement, pot: Kitchen, attempt: number) {
     if (this.current !== pot) {
       this.drops.clear()
@@ -47,24 +52,36 @@ export class KitchenScene {
     if (pot.phase === 'mix' || pot.phase === 'cooking') this.tastingAt = -10
     this.lastPhase = pot.phase
     this.canvas = root.querySelector('.broth')
+    const action = [pot.station, pot.steps, pot.style, pot.flip, pot.phase === 'stirring'].join('/')
+    if (action !== this.action) {
+      this.action = action
+      this.actionAt = this.clock
+    }
     const art = root.querySelector<HTMLImageElement>('.copper')!
+    const images = [art]
+    for (const image of Object.values(this.art)) image.onload = image.onerror = null
+    for (const [image, file] of usedImages(this.art, pot)) {
+      const src = '/art/' + file + '.webp' + (attempt ? '?retry=' + attempt : '')
+      if (image.getAttribute('src') !== src) image.src = src
+      images.push(image)
+    }
     const check = () => {
       if (!art.isConnected) return
-      const error = (art.complete && !art.naturalWidth) || (this.atlas.complete && !this.atlas.naturalWidth)
-      if (error || (art.naturalWidth && this.atlas.naturalWidth))
-        root.toggleAttribute('data-stove-error', error)
+      const error = images.some((img) => img.complete && !img.naturalWidth)
+      if (error || images.every((img) => img.naturalWidth)) root.toggleAttribute('data-stove-error', error)
+      this.lastPaint = -1
     }
-    art.onload = art.onerror = this.atlas.onload = this.atlas.onerror = check
-    const src = '/art/kitchen/food.webp' + (attempt ? '?retry=' + attempt : '')
-    if (this.atlas.getAttribute('src') !== src) this.atlas.src = src
+    for (const img of images) img.onload = img.onerror = check
     check()
     for (const i of this.drops.keys()) if (!pot.parts.includes(i)) this.drops.delete(i)
     for (const i of pot.parts) if (!this.drops.has(i)) this.drops.set(i, this.clock)
     this.lastPaint = -1
+    this.settleAt = this.clock + 0.62
   }
   clear() {
     if (this.current) {
-      this.atlas.onload = this.atlas.onerror = null
+      for (const img of Object.values(this.art)) img.onload = img.onerror = null
+      this.action = ''
       document.querySelector('#modal')?.removeAttribute('data-stove-error')
     }
     this.current = undefined
@@ -75,6 +92,7 @@ export class KitchenScene {
     if (!this.canvas || !pot) return
     const still = this.reduce.matches
     this.clock += dt
+    if (this.lastPaint >= this.settleAt && (pot.station === 'board' || pot.station === 'dimsum')) return
     if (this.clock - this.lastPaint < (still && !pot.moving ? 0.33 : 0.03)) return
     this.lastPaint = this.clock
     const c = this.canvas.getContext('2d')
@@ -83,6 +101,19 @@ export class KitchenScene {
     const hot = pot.heat / 100
     c.setTransform(0.75, 0, 0, 0.75, 0, 0)
     c.clearRect(0, 0, 1536, 1024)
+    if (pot.station !== 'stove') {
+      c.save()
+      drawStation({
+        c,
+        pot,
+        art: this.art,
+        t,
+        elapsed: still ? 10 : this.clock - this.actionAt,
+        age: (id) => (still ? 10 : this.clock - (this.drops.get(id) ?? 0)),
+      })
+      c.restore()
+      return
+    }
     c.save()
     oval(c, cx, cy, rx, ry)
     c.clip()
@@ -197,7 +228,7 @@ export class KitchenScene {
       }
       c.restore()
     }
-    for (let i = 0; i < 12 + hot * 78; i++) {
+    for (let i = 0; i < 12 + hot * (pot.slow ? 42 : 78); i++) {
       const r = 0.53 + 0.41 * Math.sin(i * 9.8)
       const x = cx + rx * r * Math.cos(i * 47.1),
         y = cy + ry * r * Math.sin(i * 47.1)
@@ -245,74 +276,15 @@ export class KitchenScene {
       c.bezierCurveTo(x + 50, y - 55, x - 65, y - 56, x + 15, y - 127)
       c.stroke()
     }
-    const fire = c.createRadialGradient(738, 858, 16, 738, 851, 208)
-    fire.addColorStop(0, 'rgba(255,215,73,' + (0.2 + hot * 0.6 + 0.075 * Math.sin(t * 8)) + ')')
+    const fire = c.createRadialGradient(738, 858, 16, 738, 851, pot.slow ? 123 : 208)
+    fire.addColorStop(
+      0,
+      'rgba(255,215,73,' + (0.2 + hot * (pot.slow ? 0.24 : 0.6) + 0.075 * Math.sin(t * 8)) + ')',
+    )
     fire.addColorStop(1, '#fd5f0f00')
     c.globalCompositeOperation = 'screen'
     c.fillStyle = fire
     c.fillRect(510, 638, 463, 385)
     c.globalCompositeOperation = 'source-over'
   }
-}
-
-export function potInput(root: HTMLElement, trigger: (a: string) => void) {
-  let drag: { id: number; source: HTMLElement; x: number; y: number; cursor?: HTMLElement } | undefined
-  let suppress = false
-  function cancel() {
-    drag?.cursor?.remove()
-    drag = undefined
-  }
-  root.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0) return
-    cancel()
-    suppress = false
-    const source = (e.target as Element).closest<HTMLElement>('.raw')
-    if (!source) return
-    drag = { id: e.pointerId, source, x: e.clientX, y: e.clientY }
-    source.setPointerCapture(e.pointerId)
-  })
-  root.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return
-    if (!drag.cursor && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
-      const cursor = drag.source.querySelector<HTMLElement>('.ingredientIcon')!.cloneNode() as HTMLElement
-      cursor.classList.add('heldIngredient')
-      document.body.append(cursor)
-      drag.cursor = cursor
-      suppress = true
-    }
-    if (drag.cursor) drag.cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`
-  })
-  root.addEventListener('pointerup', (e) => {
-    if (!drag || e.pointerId !== drag.id) return
-    const r = root.querySelector('.broth')?.getBoundingClientRect()
-    const source = drag.source
-    const dropped =
-      drag.cursor &&
-      r &&
-      Math.hypot(
-        (((e.clientX - r.left) * 1536) / r.width - cx) / 565,
-        (((e.clientY - r.top) * 1024) / r.height - cy) / 265,
-      ) <= 1
-    const tap = !drag.cursor && e.pointerType === 'touch'
-    cancel()
-    if (tap || (dropped && source.getAttribute('aria-pressed') !== 'true')) {
-      suppress = true
-      trigger(source.dataset.a!)
-    }
-  })
-  for (const name of ['pointercancel', 'lostpointercapture']) root.addEventListener(name, cancel)
-  for (const name of ['resize', 'blur']) window.addEventListener(name, cancel)
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') cancel()
-  })
-  root.addEventListener(
-    'click',
-    (e) => {
-      if (suppress && e.detail) {
-        e.stopPropagation()
-        suppress = false
-      }
-    },
-    true,
-  )
 }

@@ -5,6 +5,9 @@ import {
   bodyTarget,
   finishStage,
   inBand,
+  drinkPantry,
+  ingredientsFor,
+  stationFor,
   pantry,
   richness,
   shortage,
@@ -32,7 +35,7 @@ const flavor = [
   [4, 2],
 ]
 const byMain = new Map(pantry.map((i) => [i, foods.filter((f) => !f.starter && f.ingredient === i)]))
-export function discover(s: State, parts: number[]) {
+export function discover(s: State, parts: number[], type = 0) {
   const [main, ...sides] = parts
   const choices = [-1, -1, -1]
   const levels = new Set<number>()
@@ -40,7 +43,13 @@ export function discover(s: State, parts: number[]) {
   const scores = [-1, -1, -1]
   const body = richness(sides)
   for (const f of byMain.get(main) ?? []) {
-    if (known.has(f.id) || !canStudy(s, f.id)) continue
+    if (
+      f.type !== type ||
+      known.has(f.id) ||
+      !canStudy(s, f.id) ||
+      !sides.every((i) => ingredientsFor(f.id).includes(i))
+    )
+      continue
     const target = bodyTarget(f.id)
     levels.add(target)
     if (target !== body) continue
@@ -58,7 +67,8 @@ export function discover(s: State, parts: number[]) {
   return { choices, levels: Array.from(levels).sort() }
 }
 
-type Phase = 'mix' | 'cooking' | 'held' | 'early' | 'late' | 'tasted' | 'saved'
+type Phase =
+  'cutting' | 'plating' | 'stirring' | 'mix' | 'cooking' | 'held' | 'early' | 'late' | 'tasted' | 'saved'
 export class Kitchen {
   ids: number[]
   cursor = 0
@@ -67,8 +77,36 @@ export class Kitchen {
   heat = 0
   choices: number[] = []
   result = -1
-  constructor(ids: number[] = []) {
+  private freeType: number
+  style = -1
+  steps = 0
+  outOfOrder = false
+  slow = false
+  flip = 0
+  constructor(ids: number[] = [], type = 0) {
     this.ids = ids
+    this.freeType = type
+  }
+  get type() {
+    return this.free ? this.freeType : foods[this.target].type
+  }
+  get station() {
+    return stationFor(this.type, this.free ? this.parts[0] : trial(this.target).ingredient)
+  }
+  get tray() {
+    return this.free ? (this.type === 3 ? drinkPantry : pantry) : ingredientsFor(this.target)
+  }
+  canStart(i: number) {
+    return this.free ? byMain.get(i)?.some((f) => f.type === this.type) : i === trial(this.target).ingredient
+  }
+  get shaping() {
+    return this.phase === 'cutting' || this.phase === 'plating'
+  }
+  get stepCount() {
+    return this.station === 'board' ? 4 - this.style : 3
+  }
+  get methodReady() {
+    return this.style >= 0 && this.choices[this.style] >= 0
   }
   get target() {
     return this.ids[this.cursor] ?? -1
@@ -95,14 +133,14 @@ export class Kitchen {
     return this.choices.findIndex((id, i) => id >= 0 && inBand(i, Math.round(this.heat)))
   }
   options(s: State) {
-    if (this.free) return discover(s, this.parts)
+    if (this.free) return discover(s, this.parts, this.type)
     const id = this.target
     const choices = [-1, -1, -1]
     if (this.parts[0] === trial(id).ingredient && this.body === bodyTarget(id)) choices[finishStage(id)] = id
     return { choices, levels: [bodyTarget(id)] }
   }
   toggle(i: number) {
-    if (this.phase !== 'mix' || !pantry.includes(i)) return false
+    if (this.phase !== 'mix' || !this.tray.includes(i)) return false
     if (this.parts.includes(i)) this.parts.splice(this.parts.indexOf(i), 1)
     else if (this.parts.length < 3) this.parts.push(i)
     else return false
@@ -115,20 +153,52 @@ export class Kitchen {
     this.heat = 0
     this.choices = []
     this.result = -1
+    this.style = -1
+    this.steps = this.flip = 0
+    this.outOfOrder = this.slow = false
+  }
+  selectStyle(index: number) {
+    if (!this.shaping || !Number.isInteger(index) || index < 0 || index > 2 || this.style === index) return
+    this.style = index
+    this.steps = 0
+    this.outOfOrder = false
+  }
+  step(index: number) {
+    if (!this.shaping || !this.methodReady) return
+    this.outOfOrder = index !== this.steps
+    if (this.outOfOrder) return
+    if (++this.steps === this.stepCount) this.complete(this.style)
+  }
+  stir() {
+    if (this.phase === 'stirring' && ++this.steps === this.stepCount) this.complete(this.stage)
+  }
+  private complete(stage: number) {
+    this.result = this.choices[stage]
+    this.phase = 'tasted'
   }
   fire(s: State) {
     if (this.phase === 'mix') {
       this.choices = this.options(s).choices
       if (!this.choices.some((id) => id >= 0)) return false
-    } else if (this.phase === 'late') this.heat = 0
-    else if (this.phase !== 'held' && this.phase !== 'early') return false
+      if (this.station === 'board' || this.station === 'dimsum') {
+        this.phase = this.station === 'board' ? 'cutting' : 'plating'
+        return true
+      }
+    } else if (this.phase === 'late') {
+      this.heat = this.flip = 0
+      this.choices = this.options(s).choices
+    } else if (this.phase !== 'held' && this.phase !== 'early') return false
     this.phase = 'cooking'
     return true
   }
   tick(seconds: number, pace: number) {
     if (!this.moving) return
     const thermalMass = 1 + (this.body - 2) * 0.07 + (this.parts.length - 2) * 0.08
-    this.heat = Math.min(100, this.heat + (seconds * [18, 22, 26][pace]) / thermalMass)
+    let speed = 1
+    if (this.station === 'stove' && this.slow) speed = 0.46
+    if (this.station === 'drinks') speed = 0.86
+    if (this.station === 'griddle') speed = this.flip ? 0.96 : 0.86
+    this.heat = Math.min(100, this.heat + (seconds * [18, 22, 26][pace] * speed) / thermalMass)
     if (this.heat === 100) this.phase = 'late'
   }
   hold() {
@@ -141,13 +211,42 @@ export class Kitchen {
       this.phase = this.choices.some((id, i) => id >= 0 && this.heat < zones[i].start) ? 'early' : 'late'
       return
     }
-    this.result = this.choices[stage]
-    this.phase = 'tasted'
+    if (this.station === 'griddle' && !this.flip) {
+      this.flip = Math.round(this.heat)
+      this.heat = 0
+      this.choices = this.choices.map((id, i) => (i === stage ? id : -1))
+      this.phase = 'cooking'
+    } else if (this.station === 'drinks') {
+      this.choices = this.choices.map((id, i) => (i === stage ? id : -1))
+      this.phase = 'stirring'
+    } else this.complete(stage)
   }
   note(): RecipeNote | undefined {
     if (this.phase !== 'tasted' || this.result < 0 || this.parts[0] !== trial(this.result)?.ingredient) return
-    const note = { id: this.result, sides: this.sides, heat: Math.round(this.heat) }
-    if (validNote(note) && (this.free || note.id === this.target)) return note
+    if (this.free ? foods[this.result].type !== this.type : this.result !== this.target) return
+    if (
+      (this.station === 'board' || this.station === 'dimsum' || this.station === 'drinks') &&
+      this.steps !== this.stepCount
+    )
+      return
+    const note = this.record()
+    if (validNote(note)) return note
+  }
+  record(): RecipeNote {
+    const base = { id: this.result, sides: this.sides }
+    const station = this.station
+    const heat = Math.round(this.heat)
+    switch (station) {
+      case 'stove':
+        return { ...base, heat }
+      case 'board':
+      case 'dimsum':
+        return { ...base, station, style: this.style }
+      case 'griddle':
+        return { ...base, station, heat, flip: this.flip }
+      case 'drinks':
+        return { ...base, station, fill: heat }
+    }
   }
   advance() {
     if (this.phase !== 'saved' || !(this.next || this.free)) return

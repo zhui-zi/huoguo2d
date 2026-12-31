@@ -23,6 +23,13 @@ const report = z.object({
 })
 const menuId = count.lt(foods.length),
   visitor = count.lt(W.guests.length)
+const note = z.object({ id: menuId, sides: z.array(count.lt(items.length)).min(1).max(2) })
+const recipeNote = z.discriminatedUnion('station', [
+  note.extend({ station: z.undefined().optional(), heat: count.max(100) }),
+  note.extend({ station: z.enum(['board', 'dimsum']), style: count.max(2) }),
+  note.extend({ station: z.literal('griddle'), flip: count.max(100), heat: count.max(100) }),
+  note.extend({ station: z.literal('drinks'), fill: count.max(100) }),
+])
 const dipIds = z.array(count.lt(D.ingredients.length)).max(3)
 const storeTables = z
   .array(
@@ -129,12 +136,7 @@ const schema = z.object({
     })
     .default(freshOrchard),
   insightSpent: count.default(0),
-  notebook: z
-    .array(
-      z.object({ id: menuId, sides: z.array(count.lt(items.length)).min(1).max(2), heat: count.max(100) }),
-    )
-    .max(foods.length)
-    .default([]),
+  notebook: z.array(recipeNote).max(foods.length).default([]),
   menu: z.array(menuId).min(4).max(foods.length),
   featured: z.array(index(foods.length)).length(4),
   sold: z.array(count).max(foods.length),

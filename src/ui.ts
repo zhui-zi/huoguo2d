@@ -32,6 +32,12 @@ import {
   Wind,
   Leaf,
   Fish,
+  Slice,
+  CookingPot,
+  GlassWater,
+  Utensils,
+  HandPlatter,
+  Repeat2,
 } from 'lucide'
 import { art, W, missions, X, L, foods, clamp } from './data.ts'
 import { level, pending, progress, target, hireAt, expandAt, type Game } from './game.ts'
@@ -67,6 +73,12 @@ const symbols = {
   Wind,
   Leaf,
   Fish,
+  Slice,
+  CookingPot,
+  GlassWater,
+  Utensils,
+  HandPlatter,
+  Repeat2,
 }
 const marks: Partial<Record<keyof typeof symbols, string>> = {}
 export function svg(k: keyof typeof symbols) {
