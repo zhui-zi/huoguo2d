@@ -2538,13 +2538,20 @@ nav {
 }
 .mealFilters {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: 1.4fr 1fr 1fr auto;
   gap: 0.45em;
   margin: 0.33em 0 0.6em;
 }
 .mealFilters > * {
   width: 100%;
   min-width: 0;
+}
+.mealFilters .rotateDishes {
+  gap: 0.25em;
+  padding: 0.45em 0.73em;
+  min-height: 2.9em;
+  background: linear-gradient(#ffefb2, #ffc464);
+  white-space: nowrap;
 }
 .choiceDish {
   position: relative;
@@ -2743,7 +2750,10 @@ nav {
   .mealFilters {
     font-size: 0.86em;
     gap: 0.29em;
-    grid-template-columns: 1.3fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(6.4em, 1fr)) auto;
+  }
+  .mealFilters .rotateDishes {
+    padding: 0.45em 0.38em;
   }
   .mealFilters input,
   .mealFilters select {
@@ -2752,6 +2762,11 @@ nav {
   .phone nav .nav {
     flex: 1 1 0;
     min-width: 0;
+  }
+}
+@media (max-width: 358px) {
+  .mealFilters .rotateDishes svg {
+    display: none;
   }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 105/100) {

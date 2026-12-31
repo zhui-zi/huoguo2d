@@ -481,6 +481,12 @@ function action(cmd: string) {
       ui.key = 'job'
       reset = true
       break
+    case 'rotateDishes':
+      if ((ui.key === 'order' || ui.key === 'pick') && i >= 0 && i < 4) {
+        ui.choiceBatches[i]++
+        ui.page = 0
+      }
+      break
     case 'course':
       ui.tab = i
       ui.page = 0

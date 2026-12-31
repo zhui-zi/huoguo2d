@@ -4,6 +4,10 @@
 
 A Chinese-language restaurant simulation built with TypeScript and PixiJS. Start with two tables, prepare multi-course orders, mix sauces, train four employees and open branches in 36 cities. Each city has a local guest, an eight-chapter story and a signature dish. The catalog contains 2,048 recipes in 64 groups and 48 discoverable sets.
 
+Returning diners rotate through 16 additional outfits. Twelve companions can share a table. The queue favors distinct guests and reserves every fifth arrival for the local story.
+
+Each table gets its own menu order. Story requests and featured dishes come first. Recommendations mix taste matches with less frequently ordered dishes and move the last four paid orders down the list. Categories with more than eight recipes support free batch changes. Filters, prices and selected dishes stay intact. The recipe catalog keeps its original order.
+
 Recipe research opens after three tables. Choose a recipe, queue up to ten trials in filter order, or discover dishes by mixing ingredients in the test kitchen. Tap or drag in the main ingredient, then match the target strength with one or two distinct sides. Free trials stay in the selected category.
 
 - Broths use the copper pot. Adjust the flame and taste in a gold band.
@@ -11,7 +15,7 @@ Recipe research opens after three tables. Choose a recipe, queue up to ten trial
 - Snacks use the griddle or porcelain platter. Flip and finish both sides in the same band, or choose an arrangement and place three samples.
 - Drinks use the tea counter. Stop at the marked fill level and stir three times.
 
-Each gesture has a button alternative.
+Each gesture has a button alternative. Preview art keeps each station usable while individual images load or retry.
 
 Each confirmed tasting spends the listed coins, scrolls, inspiration and main ingredient, plus one unit of each selected side. The queue previews fixed costs. Unfinished trials are free. Saved recipes retain the mixture and station readings. Earlier notes keep their original heat readings.
 

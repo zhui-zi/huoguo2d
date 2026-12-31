@@ -15,6 +15,7 @@ import {
 } from './quests.ts'
 import { appetite, dining, fillOrder, isReady, toggleFood } from './orders.ts'
 import { arrival, party } from './diners.ts'
+import { recentTableLimit } from './mealChoices.ts'
 import { arranged, dress, O } from './furnish.ts'
 import { H, inZone } from './heat.ts'
 import {
@@ -156,6 +157,7 @@ export function initial() {
     menu: [...initialRecipes],
     featured: [-1, -1, -1, -1],
     sold: zeros(foods.length),
+    recentOrders: [] as number[][],
     tables: [newTable(), newTable()],
     queue: [] as number[],
     next: 1,
@@ -415,6 +417,8 @@ export class Game {
     t.phase = 6
     t.paid = bill - wage
     t.order.forEach((id) => s.sold[id]++)
+    s.recentOrders.unshift([...t.order])
+    if (s.recentOrders.length > recentTableLimit) s.recentOrders.pop()
     const visits = ++s.patrons[t.guest]
     const location = s.locations[s.here],
       dest = city(s.here, s),

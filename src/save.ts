@@ -1,6 +1,7 @@
 import { quests, taleState } from './quests.ts'
 import { validOrder } from './orders.ts'
 import { companionCount, outfitCount } from './diners.ts'
+import { recentTableLimit } from './mealChoices.ts'
 import { arranged } from './furnish.ts'
 import { D, freshCounter, validMix } from './condiments.ts'
 import { B, C, S, initialChain, newLocation } from './chain.ts'
@@ -145,6 +146,7 @@ const schema = z.object({
   menu: z.array(menuId).min(4).max(foods.length),
   featured: z.array(index(foods.length)).length(4),
   sold: z.array(count).max(foods.length),
+  recentOrders: z.array(z.array(menuId).max(9)).max(recentTableLimit).default([]),
   tables: storeTables,
   queue: z.array(visitor).max(3),
   next: count,
@@ -190,6 +192,7 @@ export function decode(raw: string): State {
   if (insight(s) < 0) throw Error()
   if (s.review && (s.review.outfit ?? 0) >= outfitCount(s.review.guest)) throw Error()
   const known = new Set(s.menu)
+  if (s.recentOrders.some((order) => !unique(order) || order.some((id) => !known.has(id)))) throw Error()
   if (!unique(s.notebook.map((n) => n.id)) || s.notebook.some((n) => !known.has(n.id) || !validNote(n)))
     throw Error()
   if (s.orchard.picked.reduce((sum, n) => sum + n, 0) > s.harvests) throw Error()

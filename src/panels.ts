@@ -124,6 +124,13 @@ export class Panels {
   supplySides: number[] = []
   storyChoice = -1
   jobOrder: number[] = []
+  private batches = new WeakMap<object, number[]>()
+  get choiceBatches() {
+    const order = this.key === 'pick' ? this.jobOrder : this.s.tables[this.idx]
+    let current = this.batches.get(order)
+    if (!current) this.batches.set(order, (current = [0, 0, 0, 0]))
+    return current
+  }
   dipIndex = -1
   draft: number[] = []
   selectedTable = -1

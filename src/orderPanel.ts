@@ -1,10 +1,12 @@
 import { guidedOrder, Q } from './quests.ts'
 import { O } from './furnish.ts'
 import { foods, guestTaste, L, types, W, X, groups } from './data.ts'
-import { combo, localTaste, S } from './chain.ts'
+import { combo, S } from './chain.ts'
+import { mealChoices, mealPageSize } from './mealChoices.ts'
+import { mealIcons } from '../.generated/meals.ts'
 import { price, needs, total } from './game.ts'
 import { dining as A, dishCount, isReady } from './orders.ts'
-import { portrait, btn, chip, coin, dish, item, P, row, svg, hint } from './ui.ts'
+import { portrait, btn, chip, coin, item, P, row, svg, hint } from './ui.ts'
 import type { Panels } from './panels.ts'
 import { dipRow } from './counterPanel.ts'
 
@@ -12,26 +14,35 @@ const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').
 const opts = (a: string[], v: number) =>
   a.map((n, i) => (n ? `<option value="${i}" ${i === v ? 'selected' : ''}>${n}</option>` : '')).join('')
 
+function mealIcon(id: number, size = 'plate') {
+  const { atlas, tile } = foods[id]
+  const url = mealIcons[atlas * 8 + Math.floor(tile / 4)]
+  return `<span class="food ${size}" style="background-image:url(${url});background-size:400% 100%;background-position:${((tile % 4) / 3) * 100}% 0"></span>`
+}
+
 function selection(ui: Panels, type: number, taste: number, job: boolean) {
   const { s, idx, pickIndex } = ui
   const order = job ? ui.jobOrder : s.tables[idx].order
   const active = (id: number) => (job ? order[pickIndex] === id : order.includes(id))
   const task = job ? undefined : guidedOrder(s, s.tables[idx])
-  const score = (id: number) =>
-    Number(id === task?.dish) * 400 +
-    Number(s.featured.includes(id)) * 200 +
-    Number(foods[id].taste === taste) * 100 +
-    price(s, id) +
-    Number(foods[id].taste === localTaste(s)) * 3
+  const ticket = job ? s.deliveries + s.rerolls : (s.tables[idx].ticket ?? s.localServed + idx)
+  const seed = 97 * ticket + 13 * s.here + type + (job ? 41 : 7 * s.tables[idx].guest)
   const all = s.menu.map((id) => foods[id]).filter((f) => f.type === type)
-  const options = all.filter(
+  const filtered = all.filter(
     (f) =>
       f.name.includes(ui.search.trim()) &&
       (ui.taste < 0 || f.taste === ui.taste) &&
       (ui.group < 0 || f.group === ui.group),
   )
-  options.sort((a, b) => score(b.id) - score(a.id))
-  const count = 18,
+  const { choices: options, canRotate } = mealChoices(
+    s,
+    filtered,
+    taste,
+    seed,
+    ui.choiceBatches[type],
+    task?.dish,
+  )
+  const count = mealPageSize,
     pages = Math.max(1, Math.ceil(options.length / count))
   ui.page = Math.max(0, Math.min(ui.page, pages - 1))
   let search = ''
@@ -40,7 +51,7 @@ function selection(ui: Panels, type: number, taste: number, job: boolean) {
     search = `<div class="mealFilters"><input id="search" type="search" placeholder="${L.search}" aria-label="${L.search}" maxlength="20" value="${esc(ui.search)}"><select id="group" aria-label="${A.type}"><option value="-1">${A.type}</option>${opts(
       groups.map((g) => (available.has(g.id) ? g.name : '')),
       ui.group,
-    )}</select><select id="taste" aria-label="${L.taste}"><option value="-1">${A.all}</option>${opts(L.tastes, ui.taste)}</select></div>`
+    )}</select><select id="taste" aria-label="${L.taste}"><option value="-1">${A.all}</option>${opts(L.tastes, ui.taste)}</select>${btn('rotateDishes:' + type, svg('Repeat2') + A.anotherBatch, 'rotateDishes', !canRotate, A.batchHint)}</div>`
   }
   const cards = options
     .slice(ui.page * count, (ui.page + 1) * count)
@@ -51,7 +62,7 @@ function selection(ui: Panels, type: number, taste: number, job: boolean) {
       const label = chosen ? svg('Check') : task?.dish === f.id ? Q.focus : featured ? S.special : ''
       return btn(
         (job ? 'choose:' : 'dish:') + f.id,
-        dish(f.id) +
+        mealIcon(f.id) +
           `<b>${f.name}</b><small>${L.tastes[f.taste]}${match ? ' +5' : ''} ${coin(price(s, f.id))}</small>` +
           (label ? '<span class="tick">' + label + '</span>' : ''),
         'card choiceDish' + (match ? ' match' : '') + (chosen ? ' selected' : ''),
@@ -105,7 +116,7 @@ export function orderPanel(ui: Panels) {
     .map((id) =>
       btn(
         'dish:' + id,
-        dish(id, 'thumb') + '<span>×</span>',
+        mealIcon(id, 'thumb') + '<span>×</span>',
         'trayDish',
         false,
         A.clear + ' ' + foods[id].name,

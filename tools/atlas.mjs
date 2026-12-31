@@ -54,6 +54,33 @@ await writeFile(
   out + '/kitchen.ts',
   'export const previews:Record<string,string>=' + JSON.stringify(Object.fromEntries(previews)) + '\n',
 )
+// Mixed recommendations use four-icon strips instead of downloading up to eighteen full sheets.
+const strips = new Set(foods.map((f) => f.atlas * 8 + Math.floor(f.tile / 4)))
+const iconImports = []
+for (const atlas of new Set(foods.map((f) => f.atlas))) {
+  const pixels = await sharp(root + 'food' + atlas + '.webp')
+    .resize(576)
+    .ensureAlpha()
+    .raw()
+    .toBuffer()
+  await Promise.all(
+    Array.from({ length: 8 }, async (_, cell) => {
+      const id = atlas * 8 + cell
+      if (!strips.has(id)) return
+      await sharp(pixels, { raw: { width: 576, height: 288, channels: 4 } })
+        .extract({ left: (cell % 2) * 288, top: Math.floor(cell / 2) * 72, width: 288, height: 72 })
+        .webp({ quality: 78, alphaQuality: 88 })
+        .toFile(out + '/meals' + id + '.webp')
+    }),
+  )
+}
+for (const id of strips) iconImports.push(`import m${id} from './meals${id}.webp?no-inline'`)
+iconImports.push(
+  'export const mealIcons: Record<number,string> = {' +
+    [...strips].map((id) => id + ':m' + id).join(',') +
+    '}',
+)
+await writeFile(out + '/meals.ts', iconImports.join('\n'))
 for (const f of foods.filter((f) => f.starter)) {
   const atlas = sharp(root + 'food' + f.atlas + '.webp')
   const { width } = await atlas.metadata()
