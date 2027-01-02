@@ -2818,12 +2818,58 @@ nav {
   font-weight: bold;
   margin: 0.6em 0;
 }
-.cloud input {
+.cloud input:not([type='checkbox']) {
   display: block;
   width: 100%;
   margin: 0.3em 0 0.9em;
   font-weight: 400;
   font-size: max(16px, 1em);
+}
+.rememberBox {
+  margin: 0.8em 0;
+  padding: 0 0.9em 0.7em;
+  border-radius: 1em;
+  background: #fffbef;
+  border: 1px solid #e7bd7c;
+}
+.rememberBox:has(:checked) {
+  background: #edf6df;
+  border-color: #83a680;
+}
+.cloud .rememberBox label {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  cursor: pointer;
+  min-height: 44px;
+  margin: 0;
+}
+.rememberBox input {
+  accent-color: #247461;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  padding: 0;
+}
+.rememberBox .hint {
+  margin: 0;
+}
+.rememberBox .hint + .hint {
+  margin-top: 0.35em;
+  color: #285f48;
+}
+#loading button {
+  padding: 0.6em 1.35em;
+  min-height: 44px;
+}
+@media (max-height: 390px) {
+  #loading {
+    gap: 10px;
+  }
+  #loading img {
+    width: 96px;
+    height: 96px;
+  }
 }
 .cloud a {
   color: #884021;

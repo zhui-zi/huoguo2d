@@ -1,6 +1,7 @@
 import { GameAudio } from './audio.ts'
 import { questAction } from './storyPanel.ts'
-import { N } from './cloud.ts'
+import { N, signature } from './cloud.ts'
+import { loginKey, storedLogin } from './cloudLogin.ts'
 import resetText from './reset.json' with { type: 'json' }
 import messages from './messages.json' with { type: 'json' }
 import researchText from './research.json' with { type: 'json' }
@@ -24,7 +25,7 @@ import { gardenInput } from './gardenInput.ts'
 import { refreshGarden } from './gardenPanel.ts'
 import { O } from './furnish.ts'
 import { Game, hireAt } from './game.ts'
-import { load, save, download, decode, savedRecovery, clearSave, saveKey } from './save.ts'
+import { load, save, download, decode, savedRecovery, clearSave, saveKey, localSource } from './save.ts'
 import { Scene } from './scene.ts'
 import { Panels } from './panels.ts'
 import { H, heatPos, heatLimit, inZone } from './heat.ts'
@@ -47,7 +48,8 @@ const file = document.querySelector<HTMLInputElement>('#import')!
 const audio = new GameAudio()
 let paused = false,
   hide = 0,
-  saveWarn = false
+  saveWarn = false,
+  stale = false
 function notify(text: string) {
   clearTimeout(hide)
   toast.innerHTML = text
@@ -55,6 +57,7 @@ function notify(text: string) {
   hide = window.setTimeout(() => toast.classList.remove('visible'), 2250)
 }
 function persist() {
+  if (!loading.hidden || stale) return
   if (untouched && untouched === JSON.stringify(game.s)) return
   untouched = ''
   if (!save(game.s) && !saveWarn) {
@@ -154,8 +157,13 @@ function slots(a: number, b: number) {
   ;[slots[a], slots[b]] = [slots[b], slots[a]]
   ui.slot = -1
 }
+function disconnect() {
+  void ui.cloud.disconnect().then((removed) => {
+    if (!removed) notify(N.forgetFailed)
+  })
+}
 function restart() {
-  ui.cloud.disconnect()
+  disconnect()
   game.s = new Game().s
   untouched = JSON.stringify(game.s)
   game.events.length = 0
@@ -168,31 +176,34 @@ function restart() {
   update()
   notify(resetText.done)
 }
+function restoreCloud(candidate: typeof game.s) {
+  if (!save(candidate)) return false
+  game.s = candidate
+  untouched = ''
+  game.events.length = 0
+  scene.trips = []
+  view.scrollTop = 0
+  ui.selectedTable = -1
+  audio.release(true)
+  return true
+}
 function syncCloud(op: 'connect' | 'read' | 'download' | 'write') {
   const cloud = ui.cloud
   if (cloud.busy) return
   const s = game.s
-  const restore = (candidate: typeof s) => {
-    if (ui.key !== 'cloud' || s !== game.s || !save(candidate)) return false
-    game.s = candidate
-    untouched = ''
-    scene.trips = []
-    view.scrollTop = 0
-    ui.selectedTable = -1
-    audio.release(true)
-    return true
-  }
+  const restore = (candidate: typeof s) => ui.key === 'cloud' && s === game.s && restoreCloud(candidate)
   const job =
     op === 'connect'
       ? cloud.connect(
           ui.modal.querySelector<HTMLInputElement>('#account')!.value,
           ui.modal.querySelector<HTMLInputElement>('#appPassword')!.value,
           s,
+          ui.modal.querySelector<HTMLInputElement>('#rememberLogin')!.checked,
         )
       : cloud.sync(op, s, restore)
   if (ui.key === 'cloud') ui.render()
   void job.then((ok) => {
-    if (ui.key === 'cloud') ui.render()
+    if (ui.key === 'cloud') ui.render(false)
     else if (!ok && cloud.message) notify(cloud.message)
     update()
   })
@@ -401,7 +412,7 @@ function action(cmd: string) {
       if (ui.cloud.confirm) syncCloud(ui.cloud.confirm)
       return
     case 'cloudDisconnect':
-      ui.cloud.disconnect()
+      disconnect()
       notify(N.stop)
       break
     case 'cloudAuto':
@@ -427,7 +438,7 @@ function action(cmd: string) {
       break
     case 'confirm':
       if (ui.candidate) {
-        ui.cloud.disconnect()
+        disconnect()
         game.s = ui.candidate
         scene.trips = []
         view.scrollTop = 0
@@ -788,6 +799,7 @@ function action(cmd: string) {
   if (ui.key) ui.render(!reset)
 }
 function trigger(cmd: string) {
+  if (!loading.hidden) return
   if (paused && ['seat', 'table', 'quick'].includes(cmd.split(':')[0])) return
   const before = game.s
   action(cmd)
@@ -822,6 +834,7 @@ file.onchange = async () => {
   }
 }
 document.addEventListener('keydown', (e) => {
+  if (!loading.hidden) return
   if (e.key === 'Escape') leave()
   if (e.code === 'Space' && !ui.key && e.target === document.body) {
     e.preventDefault()
@@ -829,7 +842,16 @@ document.addEventListener('keydown', (e) => {
   }
 })
 ui.modal.addEventListener('change', (e) => {
-  const el = e.target as HTMLSelectElement
+  const el = e.target as HTMLSelectElement | HTMLInputElement
+  if (el.id === 'rememberLogin' && el instanceof HTMLInputElement && ui.cloud.connected) {
+    const enabled = el.checked
+    el.disabled = true
+    void ui.cloud.remember(enabled).then((message) => {
+      if (ui.key === 'cloud' || ui.key === 'settings') ui.render()
+      if (message) notify(message)
+    })
+    return
+  }
   if (el.id === 'group' || el.id === 'filter' || el.id === 'taste') {
     ui[el.id] = Number(el.value)
     ui.page = 0
@@ -916,18 +938,68 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) audio.release()
   persist()
 })
-window.addEventListener('pagehide', () => {
+window.addEventListener('pagehide', (e) => {
   audio.release()
   persist()
-  ui.cloud.disconnect()
+  if (e.persisted && ui.cloud.remembered) stale = true
+  ui.cloud.release()
   if (ui.key === 'cloud') leave()
 })
-window.addEventListener('storage', (e) => {
-  if (e.key === saveKey && e.newValue === null && !loading.hidden) return
-  if (e.key === saveKey && e.newValue === null) restart()
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && (stale || storedLogin())) {
+    stale = true
+    location.reload()
+  }
 })
+window.addEventListener('storage', (e) => {
+  if (e.key === loginKey && ui.cloud.remembered) {
+    ui.cloud.refreshLogin()
+    if (loading.hidden && (ui.key === 'settings' || ui.key === 'cloud')) ui.render()
+    return
+  }
+  if (e.key !== saveKey && e.key !== null) return
+  if (e.newValue === null) {
+    if (loading.hidden) return restart()
+    return location.reload()
+  }
+  if (!ui.cloud.remembered && !storedLogin()) return
+  // Newly created and decoded saves can have different property order.
+  try {
+    if (signature(game.s) === signature(decode(e.newValue))) {
+      untouched = JSON.stringify(game.s)
+      return
+    }
+  } catch {}
+  stale = true
+  ui.cloud.release()
+  loading.hidden = false
+  loading.innerHTML = '<p>' + N.activeTab + '</p><button>' + L.retry + '</button>'
+  loading.querySelector('button')!.onclick = () => location.reload()
+})
+async function resumeCloud() {
+  const cloud = ui.cloud
+  if (!cloud.remembered) return
+  const label = loading.querySelector('span')!
+  const initial = label.textContent
+  label.textContent = N.startupCheck
+  const skip = document.createElement('button')
+  skip.textContent = N.playLocal
+  loading.append(skip)
+  await Promise.race([
+    cloud.resume(game.s, localSource, restoreCloud),
+    new Promise<void>((resolve) => {
+      skip.onclick = () => {
+        cloud.cancel()
+        resolve()
+      }
+    }),
+  ])
+  skip.remove()
+  label.textContent = initial
+}
 async function start() {
-  await scene.start(game.s)
+  await Promise.all([scene.start(game.s), resumeCloud()])
+  if (stale) return
   const resize = () => {
     scene.resize()
     ui.gardenLayout = gardenLayout(scene.w, scene.viewport)
@@ -940,13 +1012,15 @@ async function start() {
   new ResizeObserver(resize).observe(host)
   resize()
   loading.hidden = true
+  if (ui.cloud.checked && !ui.cloud.synchronized) ui.open('cloud')
   if (savedRecovery) notify(messages.old)
+  else if (!ui.key && ui.cloud.message) notify(ui.cloud.message)
   let last = 0,
     lastSec = 0,
     lastSave = 0
   scene.app.ticker.maxFPS = 60
   scene.app.ticker.add((t) => {
-    if (document.hidden) return
+    if (document.hidden || stale) return
     const dt = Math.min(t.deltaMS, 100) / 1000,
       now = performance.now()
     if (!paused && !ui.key) game.tick(dt * game.s.speed)

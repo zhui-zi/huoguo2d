@@ -20,8 +20,18 @@ function summary(title: string, s: State) {
 }
 export function cloudPanel(ui: Panels) {
   const c = ui.cloud
-  let body = hint(N.file + ' · Huoguo2D/save.json')
+  const remember =
+    '<div class="rememberBox"><label><input id="rememberLogin" type="checkbox" autocomplete="off" ' +
+    (c.remembered ? 'checked ' : '') +
+    'aria-describedby="rememberInfo">' +
+    N.remember +
+    '</label>' +
+    '<div id="rememberInfo">' +
+    (c.remembered ? hint(N.remembered) : hint(N.rememberInfo) + hint(N.startupInfo)) +
+    '</div></div>'
+  let body = ''
   if (!c.connected) {
+    if (c.message) body += '<p class="warning" role="alert">' + c.message + '</p>'
     body +=
       '<label>' +
       N.account +
@@ -35,9 +45,8 @@ export function cloudPanel(ui: Panels) {
       '<a target="_blank" rel="noreferrer noopener" href="https://help.jianguoyun.com/?p=2064">' +
       N.guide +
       ' ↗</a>' +
-      hint(N.privacy)
-    if (c.message) body += '<p class="warning" role="alert">' + c.message + '</p>'
-    body += btn('cloudConnect', N.read, 'primary block')
+      remember
+    body += btn('cloudConnect', N.read, 'primary block') + hint(N.privacy)
   } else {
     body += summary(N.local, ui.s) + (c.remote ? summary(N.remote, c.remote) : '')
     if (c.last) body += hint(N.last + ' ' + new Date(c.last).toLocaleTimeString('zh-CN'))
@@ -56,11 +65,13 @@ export function cloudPanel(ui: Panels) {
             'primary block',
           )
       } else {
+        if (c.checked && !c.synchronized && c.message !== N.both) body += hint(N.firstChoice)
         if (c.checked)
           body += row(
             btn('cloudUpload', N.upload, 'primary'),
             c.remote ? btn('cloudDownload', N.download) : '',
           )
+        if (c.checked || c.remembered) body += remember
         if (c.synchronized)
           body +=
             row(btn('cloudAuto', N.auto + ' · ' + (c.auto ? L.on : L.off), c.auto ? 'green' : '')) +
@@ -71,5 +82,6 @@ export function cloudPanel(ui: Panels) {
     }
     body += btn('cloudDisconnect', N.disconnect, 'dangerLink block', c.busy)
   }
+  body += hint(N.file + ' · Huoguo2D/save.json')
   return ui.frame(N.title, body, 'cloud compact', 'settings:2')
 }

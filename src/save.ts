@@ -300,13 +300,21 @@ export function decode(raw: string): State {
   return s
 }
 export let savedRecovery = false
+export type LocalSource = 'saved' | 'fresh' | 'recovery'
+export let localSource: LocalSource = 'fresh'
 export function load() {
+  localSource = 'fresh'
   savedRecovery = false
   let data: string | null = null
   try {
     data = localStorage.getItem(saveKey)
-    if (data) return decode(data)
+    if (data !== null) {
+      const s = decode(data)
+      localSource = 'saved'
+      return s
+    }
   } catch {
+    localSource = 'recovery'
     if (data)
       try {
         localStorage.setItem(saveKey + ':recovery', data)
@@ -315,6 +323,7 @@ export function load() {
   }
   try {
     const b = localStorage.getItem(saveKey + ':backup')
+    if (b !== null) localSource = 'recovery'
     return b ? decode(b) : undefined
   } catch {
     return undefined

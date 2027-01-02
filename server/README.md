@@ -12,7 +12,9 @@ The client sends same-origin JSON requests to `POST /api/nutstore`. Serve the ga
 
 ## Data flow
 
-The browser holds the account and app password for the active session. TLS terminates at the configured edge and the origin relays credentials over HTTPS to `dav.jianguoyun.com`. The relay has no account database or save directory. It only reads and writes `/dav/Huoguo2D/save.json` and creates its parent collection when necessary.
+By default the browser holds credentials in memory for the active page. Remembered sign-in requires a secure context, Web Crypto and IndexedDB. The browser stores the encrypted account and app password with a non-extractable AES-GCM key in IndexedDB. Local storage holds a random record ID, the periodic upload preference and the last common revision and local digest. None of these fields is part of a save. Anyone with access to the browser profile or the ability to run same-origin code can use a remembered login. Use it only on a trusted device.
+
+The origin relays credentials over HTTPS to `dav.jianguoyun.com`. The relay has no account database or save directory. It only reads and writes `/dav/Huoguo2D/save.json` and creates its parent collection when necessary.
 
 Writes compare the previously read file revision, use conditional requests where supported and verify the uploaded bytes. An in-process lock serializes saves per account. Run a single service process. Other writers outside the relay can bypass this lock. A changed revision returns 409. A network timeout during an upload requires a fresh read before retrying.
 

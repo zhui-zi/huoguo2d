@@ -62,7 +62,11 @@ Local progress uses `cat-alley:restaurant` in browser storage. Export a JSON fil
 
 Inspiration equals lifetime earnings minus `insightSpent`. Older saves retain recipes, harvest totals and crop deadlines. Missing recipe notes and per-crop mastery counters start empty. Lifetime harvests unlock seeds.
 
-Optional Nutstore sync uses the game settings panel and a [third-party app password](https://help.jianguoyun.com/?p=2064). Connect to read the remote summary, then confirm an upload or download. Automatic uploads are opt-in and check for local changes every two minutes during play. Upload before switching devices. Reconnect after a reload. Cloud changes pause automatic uploads until the player checks the remote state again. The cloud file is `Huoguo2D/save.json`.
+Optional Nutstore sync uses a [third-party app password](https://help.jianguoyun.com/?p=2064) and the file `Huoguo2D/save.json`. Connect from the save settings. Confirm the first upload or choose which save to keep if the two differ.
+
+On a private device, enable **Remember sign-in** to reconnect when the game opens. The browser compares both saves with the last successful sync before play starts. A change on one side updates the other. Divergent saves require a choice. Slow checks can be skipped. Disconnecting, importing or clearing a local save removes the remembered login and keeps the cloud file.
+
+Automatic uploads during play remain optional. When enabled, the game checks for changes every two minutes. A changed cloud revision pauses uploads. Upload before switching devices to include recent progress.
 
 The static client needs the [same-origin relay](server/README.md) for Nutstore. Local saves, JSON import and export work without it.
 

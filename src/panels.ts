@@ -996,7 +996,11 @@ export class Panels {
       text +=
         hint(G.save + G.importTip) +
         row(btn('save', L.save), btn('export', L.exportSave, 'primary'), btn('import', L.importSave)) +
-        btn('cloud', N.title + (this.cloud.auto ? ' · ' + N.auto : ''), 'green block') +
+        btn(
+          'cloud',
+          N.title + (this.cloud.remembered ? ' · ' + N.syncLabel : this.cloud.auto ? ' · ' + N.auto : ''),
+          'green block',
+        ) +
         btn('reviewClear', reset.clear, 'dangerLink block')
     return this.frame(L.settings, text)
   }
@@ -1034,7 +1038,7 @@ export class Panels {
           L.menu + ' ×' + s.menu.length,
           messages.town + ' ' + s.remote.length,
         ) +
-        hint(G.importTip) +
+        hint(G.importTip + (this.cloud.remembered ? N.importNote : '')) +
         row(btn('settings:2', L.cancel), btn('confirm', L.confirmImport, 'primary')),
       'compact',
     )
